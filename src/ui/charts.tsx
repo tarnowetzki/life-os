@@ -1,20 +1,25 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { addDays, longDay, monthName, shortDay, WEEKDAYS, weekStart, type Day } from '../core/dates';
 
 export interface Cell {
   /** Which colour to use; see `.cell-*` in the styles. */
   tone: string;
   text: string;
+  /** A colour of its own, instead of a tone. */
+  fill?: string;
+  dim?: boolean;
   /** Days that can't be picked, such as the future. */
   off?: boolean;
 }
 
 /** The calendar grid every module shares: one column a week, one row a day. */
-export function ConsistencyChart({ now, weeks = 12, cell, legend, picked, onPick }: {
+export function ConsistencyChart({ now, weeks = 12, cell, legend, mark, picked, onPick }: {
   now: Day;
   weeks?: number;
   cell: (day: Day) => Cell;
-  legend: { tone: string; name: string }[];
+  legend: { tone: string; name: string }[] | ReactNode;
+  /** Something under each week. */
+  mark?: (monday: Day) => ReactNode;
   picked?: Day;
   onPick?: (day: Day) => void;
 }) {
@@ -38,6 +43,7 @@ export function ConsistencyChart({ now, weeks = 12, cell, legend, picked, onPick
                   type="button"
                   disabled={c.off}
                   className={`cell cell-${c.tone} ${day === picked ? 'picked' : ''} ${day === now ? 'now' : ''}`}
+                  style={{ background: c.fill, opacity: c.dim ? 0.2 : undefined }}
                   aria-label={`${longDay(day)}: ${c.text}`}
                   aria-pressed={day === picked}
                   onClick={() => onPick?.(day)}
@@ -48,12 +54,13 @@ export function ConsistencyChart({ now, weeks = 12, cell, legend, picked, onPick
                 />
               );
             })}
+            {mark?.(mon)}
           </div>
         ))}
       </div>
       <div className="chart-foot">
         <span>{shown ? `${longDay(shown)}: ${cell(shown).text}` : 'Point at a day for details'}</span>
-        <div className="legend">{legend.map((l) => <span key={l.tone}><i className={`cell-${l.tone}`} />{l.name}</span>)}</div>
+        <div className="legend">{Array.isArray(legend) ? legend.map((l) => <span key={l.tone}><i className={`cell-${l.tone}`} />{l.name}</span>) : legend}</div>
       </div>
     </>
   );
