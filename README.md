@@ -45,3 +45,7 @@ Every update is signed with a private key kept outside this repository. **If tha
 1. Raise the version in `package.json` and `src-tauri/Cargo.toml`.
 2. Run `./release.ps1 -Notes "What changed"`.
 3. Publish the files it lists as a release tagged `v` plus the version.
+
+## License
+
+[MIT](LICENSE)

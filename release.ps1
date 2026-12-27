@@ -15,6 +15,8 @@ if (-not (Select-String -Path src-tauri\Cargo.toml -Pattern "^version = `"$versi
 $env:TAURI_SIGNING_PRIVATE_KEY = $Key
 $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ''
 Remove-Item Env:LIFEOS_RELEASES -ErrorAction SilentlyContinue
+# Keep the Windows user name of whoever builds this out of the published app.
+$env:RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE=~"
 npm run tauri build
 if ($LASTEXITCODE -ne 0) { throw 'The build failed' }
 
