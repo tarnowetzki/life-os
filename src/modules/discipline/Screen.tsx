@@ -3,7 +3,7 @@ import { addDays, longDay, shortDay, today, WEEKDAYS, weekStart, type Day } from
 import { useStore } from '../../core/store';
 import { useToday } from '../../core/useToday';
 import { ConsistencyChart, ProgressChart } from '../../ui/charts';
-import { Dialog, Panel, Tick } from '../../ui/parts';
+import { Dialog, Panel, Remove, Tick } from '../../ui/parts';
 import * as data from './data';
 import { dayState, listFor, noteFor, percent, quitStats, scheduleOn, score, total, type Habit, type Quit, type Schedule } from './logic';
 
@@ -219,8 +219,3 @@ function SlipForm({ quit, onClose }: { quit: Quit; onClose: () => void }) {
     </Dialog>
   );
 }
-
-const Remove = ({ sure, ask, go, text }: { sure: boolean; ask: () => void; go: () => void; text: string }) =>
-  sure
-    ? <button type="button" className="danger" onClick={go}>Delete it and {text}</button>
-    : <button type="button" className="quiet" onClick={ask}>Delete</button>;

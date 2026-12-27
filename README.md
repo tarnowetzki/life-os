@@ -27,6 +27,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 - `src-tauri/src/updates.rs` handles updates and going back a version.
 - `src/core` holds what modules share: storage, settings, dates, ranks and the module contract.
 - `src/modules` has one folder per module. A module only reads and writes its own records, and plugs in through `src/modules/index.ts`.
+- `src/todo` is the to-do list. It is a tool for every area, so it is not a module on the map.
 - `src/ui` has the Orbit map, panels and charts.
 
 Rank names live in `src/core/ranks.ts`.

@@ -75,3 +75,9 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
     </dialog>
   );
 }
+
+/** Deleting takes two clicks. */
+export const Remove = ({ sure, ask, go, text }: { sure: boolean; ask: () => void; go: () => void; text: string }) =>
+  sure
+    ? <button type="button" className="danger" onClick={go}>Delete it and {text}</button>
+    : <button type="button" className="quiet" onClick={ask}>Delete</button>;

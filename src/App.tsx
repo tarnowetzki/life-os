@@ -5,6 +5,7 @@ import { useUpdate } from './core/useUpdate';
 import { MODULES } from './modules';
 import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
+import { Screen as Todo } from './todo/Screen';
 
 export function App() {
   useStore();
@@ -39,6 +40,7 @@ export function App() {
       <nav aria-label="Sections">
         <span className="logo">Life OS</span>
         {tab('today', 'Today')}
+        {tab('todo', 'To do')}
         {tabs.map((m) => tab(m.id, m.name))}
         <span className="grow" />
         {updater.state.step === 'available' && page !== 'settings' && (
@@ -50,7 +52,7 @@ export function App() {
         <div className="alert" role="alert"><span className="grow">{store.error}</span><button className="link" onClick={() => store.fail(null)}>Close</button></div>
       )}
       <main key={page}>
-        {Screen ? <><h1 className="hidden">{open.name}</h1><Screen /></> : page === 'settings' ? <><h1 className="hidden">Settings</h1><Settings updater={updater} /></> : <Today go={setPage} />}
+        {Screen ? <><h1 className="hidden">{open.name}</h1><Screen /></> : page === 'todo' ? <><h1 className="hidden">To do</h1><Todo /></> : page === 'settings' ? <><h1 className="hidden">Settings</h1><Settings updater={updater} /></> : <Today go={setPage} />}
       </main>
     </div>
   );

@@ -6,6 +6,9 @@ import { settings } from '../core/settings';
 import { useStore } from '../core/store';
 import { useToday } from '../core/useToday';
 import { MODULES } from '../modules';
+import { tasks } from '../todo/data';
+import { groups, xp as taskXp } from '../todo/logic';
+import { TodoPanel } from '../todo/Screen';
 import { Orbit } from '../ui/Orbit';
 import { Bar, Panel, RankBadge, Tick } from '../ui/parts';
 
@@ -13,18 +16,20 @@ export function Today({ go }: { go: (page: string) => void }) {
   const { version } = useStore();
   const now = useToday();
   const [picked, setPicked] = useState('discipline');
-  const { nodes, items, rank } = useMemo(() => {
+  const { nodes, items, rank, openTasks } = useMemo(() => {
     const on = MODULES.filter((m) => settings.moduleOn(m.id));
     const nodes = on.map((m) => ({ ...m, ...levelFor(m.built?.xp(now) ?? 0) }));
     const items = on.flatMap((m) => (m.built?.today(now) ?? []).map((i) => ({ ...i, module: m.id, colour: GROUP_COLOUR[m.group] })));
     // Switching a module off hides it, but never takes away XP already earned.
-    const rank = rankFor(MODULES.reduce((sum, m) => sum + (m.built?.xp(now) ?? 0), 0));
-    return { nodes, items, rank };
+    const rank = rankFor(MODULES.reduce((sum, m) => sum + (m.built?.xp(now) ?? 0), taskXp(tasks(), now)));
+    const openTasks = groups(tasks(), now).today.filter((t) => !t.done).length;
+    return { nodes, items, rank, openTasks };
     // `version` changes whenever saved data does.
   }, [version, now]);
 
   const left = items.filter((i) => !i.done).length;
-  const headline = !items.length ? 'Nothing planned yet' : left === 0 ? 'That is everything for today' : `${left} ${left === 1 ? 'thing' : 'things'} left today`;
+  // Tasks stay out of the ring, but the day isn't over while some are open.
+  const headline = left === 0 && openTasks ? `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} left today` : !items.length ? 'Nothing planned yet' : left === 0 ? 'That is everything for today' : `${left} ${left === 1 ? 'thing' : 'things'} left today`;
   const node = nodes.find((n) => n.id === picked) ?? nodes.find((n) => n.built) ?? nodes[0];
 
   return (
@@ -81,6 +86,7 @@ export function Today({ go }: { go: (page: string) => void }) {
             </button>
           ))}
         </Panel>
+        <TodoPanel open={() => go('todo')} />
       </div>
     </div>
   );
