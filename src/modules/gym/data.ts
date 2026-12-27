@@ -66,6 +66,13 @@ const PRESETS: Record<string, { name: string; times: number; week: (number | nul
     ['Upper', 'bench-press barbell-row overhead-press lat-pulldown biceps-curl triceps-pushdown'],
     ['Lower', 'squat romanian-deadlift leg-press calf-raise cable-crunch'],
   ] },
+  pplul: { name: 'Push, pull, legs, upper, lower', times: 5, week: [0, 1, 2, null, 3, 4, null], workouts: [
+    ['Push', 'bench-press overhead-press incline-dumbbell-press lateral-raise triceps-pushdown'],
+    ['Pull', 'deadlift barbell-row lat-pulldown biceps-curl'],
+    ['Legs', 'squat romanian-deadlift leg-press leg-curl calf-raise'],
+    ['Upper', 'bench-press barbell-row overhead-press lat-pulldown biceps-curl triceps-pushdown'],
+    ['Lower', 'squat romanian-deadlift leg-press calf-raise cable-crunch'],
+  ] },
   full: { name: 'Full body', times: 3, week: [0, null, 1, null, 0, null, null], workouts: [
     ['Full body A', 'squat bench-press barbell-row lateral-raise cable-crunch'],
     ['Full body B', 'deadlift overhead-press lat-pulldown leg-press biceps-curl'],

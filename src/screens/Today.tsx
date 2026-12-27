@@ -79,10 +79,11 @@ export function Today({ go }: { go: (page: string) => void }) {
             </div>
           )}
           {items.map((i) => (
-            <button key={`${i.module}/${i.key}`} className="item" aria-pressed={i.done} onClick={i.toggle}>
+            <button key={`${i.module}/${i.key}`} className="item" aria-pressed={i.done} onClick={i.toggle ?? (() => go(i.module))}>
               <Tick on={i.done} colour={i.colour} />
               <span className="grow"><b>{i.name}</b><small>{i.note}</small></span>
-              <span className="figure">+{i.xp} XP</span>
+              {i.xp > 0 && <span className="figure">+{i.xp} XP</span>}
+              {!i.toggle && !i.done && <span className="start">Start</span>}
             </button>
           ))}
         </Panel>

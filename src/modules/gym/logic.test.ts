@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addDays } from '../../core/dates';
 import list from './exercises.json';
 import {
-  advise, adviceText, bestOf, compare, daysTrained, estimate, ladder, liftRank, MUSCLES, nextWorkout, RANKED, recovery, setsText, startSets, trainedDays, trend, unlockGrid, weeklyGoal, weeklyLoad, weekStreak, xp,
+  advise, adviceText, bestOf, compare, daysTrained, estimate, ladder, liftRank, MUSCLES, nextWorkout, RANKED, recovery, scheduled, setsText, startSets, trainedDays, trend, unlockGrid, weeklyGoal, weeklyLoad, weekStreak, xp,
   type Activity, type Exercise, type Past, type Session, type Split,
 } from './logic';
 
@@ -128,6 +128,30 @@ describe('the split', () => {
     expect(weeklyGoal(fixed)).toBe(3);
     expect(weeklyLoad(fixed, find)).toMatchObject({ chest: 9, triceps: 4.5, core: 0 });
     expect(weeklyLoad(split, find).chest).toBe(12);
+  });
+});
+
+describe('the workout on the Today page', () => {
+  const w = (id: string) => ({ id, name: id, exercises: [{ exercise: 'bench-press', sets: 3, ...range }] });
+  const order: Split = { preset: 'x', mode: 'order', times: 2, week: Array(7).fill(null), workouts: [w('a'), w('b')] };
+  const show = (split: Split, s: Session[], day = NOW) => scheduled(split, s, trainedDays(s, []), day);
+  it('follows fixed weekdays and stays away on rest days', () => {
+    const fixed: Split = { ...order, mode: 'week', week: ['a', null, null, null, null, null, 'b'] };
+    expect(show(fixed, [])).toMatchObject({ name: 'b', exercises: 1, sets: 3, done: false });
+    expect(show(fixed, [], '2026-12-26')).toBeNull();
+    expect(show(fixed, [session('b', 0)])).toMatchObject({ name: 'b', done: true });
+    expect(show(fixed, [session('a', 0)])).toMatchObject({ name: 'a', done: true });
+  });
+  it('shows the next one in order until the target of the week is reached', () => {
+    expect(show(order, [])).toMatchObject({ name: 'a', done: false });
+    expect(show(order, [session('a', 2)])).toMatchObject({ name: 'b', done: false });
+    expect(show(order, [session('a', 2), session('b', 1)])).toBeNull();
+    // The one that reaches the target stays, ticked, for the rest of that day.
+    expect(show(order, [session('a', 2), session('b', 0)])).toMatchObject({ name: 'b', done: true });
+    expect(show(order, [session('a', 7), session('b', 8)])).toMatchObject({ name: 'b', done: false });
+  });
+  it('stays away while a workout has no exercises', () => {
+    expect(show({ ...order, workouts: [{ id: 'a', name: 'a', exercises: [] }] }, [])).toBeNull();
   });
 });
 

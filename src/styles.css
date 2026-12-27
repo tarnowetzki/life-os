@@ -79,6 +79,7 @@ main { flex: 1; display: flex; flex-direction: column; animation: arrive 0.35s e
 .item b, .quit b { display: block; font-size: 17px; overflow-wrap: anywhere; }
 .figure { font: 500 16px var(--display); color: var(--muted); transition: color 0.35s; }
 .item[aria-pressed='true'] .figure { color: var(--accent); }
+.item .start { padding: 7px 14px; border-radius: 17px; background: var(--accent); color: var(--ink); font-size: 14px; font-weight: 700; }
 .habit, .quit, .module { display: flex; align-items: center; gap: 10px; }
 .quit { min-height: 60px; }
 .big { min-width: 58px; font: 300 40px/1 var(--display); color: var(--accent); }

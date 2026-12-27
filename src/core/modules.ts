@@ -16,7 +16,8 @@ export interface TodayItem {
   note: string;
   xp: number;
   done: boolean;
-  toggle: () => void;
+  /** Ticks it off. Without this, clicking it opens the module, where it gets done. */
+  toggle?: () => void;
 }
 
 /** What a module plugs into the app. A module only ever reads and writes its own records. */

@@ -1,4 +1,4 @@
-import { addDays, daysBetween, toDate, weekStart, type Day } from '../../core/dates';
+import { addDays, daysBetween, weekStart, type Day } from '../../core/dates';
 import { RANKS } from '../../core/ranks';
 import body from './body.json';
 
@@ -319,6 +319,23 @@ export function nextWorkout(split: Split, sessions: Session[], now: Day): { work
   const at = last ? split.workouts.findIndex((w) => w.id === last.workout) + 1 : 0;
   return { workout: split.workouts[at % split.workouts.length], day: now };
 }
+
+/**
+ * The workout for the Today page, or nothing on a rest day. Fixed weekdays follow the plan. A split
+ * in order has no set days, so the next one shows until the week's target is reached.
+ * Any workout saved today counts, also when it isn't the planned one.
+ */
+export function scheduled(split: Split, sessions: Session[], days: DayMap, now: Day): { name: string; exercises: number; sets: number; done: boolean } | null {
+  const planned = split.mode === 'week'
+    ? split.workouts.find((w) => w.id === split.week[daysBetween(weekStart(now), now)])
+    : daysTrained(days, weekStart(now), now) < weeklyGoal(split) ? nextWorkout(split, sessions, now)?.workout : undefined;
+  const saved = inOrder(sessions).findLast((s) => s.day === now);
+  if (saved && (planned || split.mode === 'order')) {
+    return { name: saved.name, exercises: saved.exercises.length, sets: saved.exercises.reduce((n, e) => n + e.sets.length, 0), done: true };
+  }
+  if (!planned?.exercises.length) return null;
+  return { name: planned.name, exercises: planned.exercises.length, sets: planned.exercises.reduce((n, e) => n + e.sets, 0), done: false };
+}
 export const inOrder = <T extends { day: Day; at: number }>(l: T[]): T[] => [...l].sort((a, b) => a.day.localeCompare(b.day) || a.at - b.at);
 
 // ---- consistency ----
@@ -435,4 +452,3 @@ export function unlockGrid(past: Past[], e: Exercise, r: Range, bodyWeight: numb
 
 // ---- days in words ----
 
-export const weekdayName = (day: Day) => toDate(day).toLocaleDateString('en-GB', { weekday: 'short' });
