@@ -1,0 +1,39 @@
+# Builds a signed installer, plus the latest.json file the app reads to find updates.
+param(
+    [string]$Notes = '',
+    [string]$Key = "$env:USERPROFILE\.lifeos-keys\lifeos-updates.key"
+)
+$ErrorActionPreference = 'Stop'
+Set-Location $PSScriptRoot
+if (-not (Test-Path $Key)) { throw "The signing key was not found at $Key" }
+
+$version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+if (-not (Select-String -Path src-tauri\Cargo.toml -Pattern "^version = `"$version`"" -Quiet)) {
+    throw "package.json says $version, but src-tauri\Cargo.toml has a different version"
+}
+
+$env:TAURI_SIGNING_PRIVATE_KEY = $Key
+$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ''
+Remove-Item Env:LIFEOS_RELEASES -ErrorAction SilentlyContinue
+npm run tauri build
+if ($LASTEXITCODE -ne 0) { throw 'The build failed' }
+
+$built = "src-tauri\target\release\bundle\nsis\Life OS_${version}_x64-setup.exe"
+$out = "release\v$version"
+New-Item -ItemType Directory -Force $out | Out-Null
+$name = "LifeOS-$version-setup.exe"
+Copy-Item $built "$out\$name" -Force
+$json = @{
+    version   = $version
+    notes     = $Notes
+    pub_date  = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+    platforms = @{
+        'windows-x86_64' = @{
+            signature = (Get-Content "$built.sig" -Raw).Trim()
+            url       = "https://github.com/tarnowetzki/life-os-downloads/releases/download/v$version/$name"
+        }
+    }
+} | ConvertTo-Json -Depth 5
+[IO.File]::WriteAllText("$PSScriptRoot\$out\latest.json", $json)
+Write-Host "Ready to publish as v${version}:"
+Get-ChildItem $out | ForEach-Object { Write-Host "  $($_.FullName)" }
