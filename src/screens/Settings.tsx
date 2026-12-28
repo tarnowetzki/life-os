@@ -54,7 +54,7 @@ export function Settings({ updater }: { updater: Updater }) {
       <SyncPanel refreshBackups={refresh} />
       <StepsPanel />
 
-      <Panel className="wide" title="Modules" side={`Switching one off hides it${sync.view.on ? ' on all your computers' : ''} and keeps its data`}>
+      <Panel className="wide" title="Modules" side={`Switching one off hides it${sync.view.on ? ' on all your devices' : ''} and keeps its data`}>
         <div className="modules">
           {MODULES.map((m) => (
             <div className="module" key={m.id}>

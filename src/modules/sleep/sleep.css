@@ -1,0 +1,19 @@
+.sleep > .panel:first-child { flex: 0 1 390px; }
+.slept { font: 500 54px/1 var(--display); }
+.slept small { display: inline; margin-left: 3px; font: 500 20px var(--display); color: var(--muted); }
+.night-sum { display: flex; flex-direction: column; gap: 8px; }
+.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.field > small { margin-bottom: 6px; }
+.time input { min-width: 0; font: 500 20px var(--display); -webkit-appearance: none; appearance: none; }
+.time input::-webkit-calendar-picker-indicator { display: none; }
+.time input::-webkit-datetime-edit { padding: 0; text-align: center; }
+.time input::-webkit-date-and-time-value { text-align: center; }
+.choices.quality { display: grid; width: 100%; grid-template-columns: repeat(5, 1fr); }
+.choices.quality button { padding: 0; font-size: 15px; }
+.night-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.goal { display: flex; flex-direction: column; gap: 10px; }
+.goal > div:not([class]) { display: flex; justify-content: space-between; }
+.goal > .link { align-self: flex-start; padding: 0; }
+.bedtime { fill: #b3adff; opacity: 0.13; }
+.bedtime-line { stroke: #b3adff; stroke-dasharray: 4 5; }
+.night-slot { cursor: pointer; }

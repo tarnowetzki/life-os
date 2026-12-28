@@ -71,3 +71,17 @@ input, textarea { font-size: 16px; }
 .phone .sets .row { gap: 0; }
 .phone .sets .quiet { padding: 0 14px; }
 .phone .sets .row button { font-size: 15px; }
+
+.phone .ask { flex-direction: row; align-items: center; }
+.mini [role='button'] { cursor: pointer; }
+.mini [role='button']:focus-visible { outline: 2px solid #fff; border-radius: 8px; }
+.phone .night { gap: 20px; }
+.phone .night-sum { align-items: center; padding: 18px 0 6px; }
+.phone .times { grid-template-columns: 1fr; }
+.phone .night .time { height: 60px; }
+.phone .night .time button { width: 60px; height: 56px; font-size: 24px; color: var(--accent); }
+.phone .night .time input { font-size: 26px; }
+.phone .quality button { min-height: 50px; }
+.phone .save { min-height: 54px; }
+.facts > div { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.facts > div + div { border-top: 1px solid var(--track); }

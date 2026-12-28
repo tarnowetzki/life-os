@@ -180,7 +180,7 @@ function AddPhone({ close }: { close: () => void }) {
       {problem && <div className="notice" role="status"><p>{problem}</p></div>}
       {codes && (second
         ? step(<><p>In Life OS on your phone, tap Scan the code and point it here.</p><p className="muted small">This key can read and change your Life OS entries, but nothing else in your Google Drive. Never share it or a picture of it.</p></>, codes.key, 'The key for your phone')
-        : step(<><p>Scan this with your phone's camera and open the page. Then add it to your Home Screen, and open it from there.</p><p className="muted small">In Safari, tap the Share button and choose Add to Home Screen.</p></>, codes.page, codes.address))}
+        : step(<><p>Scan this with your phone's camera and open the page. Then add it to your Home Screen, and open it from there.</p><p className="muted small">Tap the Share button, the square with an arrow, and choose Add to Home Screen. This works in Safari and Chrome.</p></>, codes.page, codes.address))}
       <div className="form-foot">
         {second
           ? <><button className="primary" onClick={close}>Done</button><button className="quiet" onClick={() => setSecond(false)}>Back</button></>

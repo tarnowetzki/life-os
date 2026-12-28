@@ -1,17 +1,21 @@
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { longDay } from '../core/dates';
 import { GROUP_COLOUR } from '../core/modules';
 import { useDay } from '../screens/Today';
+import { settings } from '../core/settings';
 import { Panel, RankBadge, Tick } from '../ui/parts';
+import type { Page } from './App';
+import { SleepCard } from './Sleep';
 
 type Day = ReturnType<typeof useDay>;
 
-export function Today({ light, go }: { light: ReactNode; go: (page: 'today' | 'todo' | 'gym') => void }) {
+export function Today({ light, go, fillNight }: { light: ReactNode; go: (page: Page) => void; fillNight: () => void }) {
   const { now, nodes, items, rank, headline } = useDay();
   return (
     <>
       <header className="top"><div><small>{longDay(now)}</small><h1>{headline}</h1></div>{light}</header>
-      <Ring nodes={nodes} items={items} rank={rank} />
+      {settings.moduleOn('sleep') && <SleepCard now={now} open={fillNight} />}
+      <Ring nodes={nodes} items={items} rank={rank} go={go} />
       <Panel className="rank-line"><RankBadge metal={rank.metal} size={34} /><b className="grow">{rank.name}</b><small>{rank.toNext}</small></Panel>
       <Panel className="list">
         {items.length === 0 && <p className="empty">Nothing planned for today. Add habits in Discipline on your laptop, and they show up here on the days they're due.</p>}
@@ -40,19 +44,20 @@ function part(i: number, n: number) {
 }
 
 /** Today's ring, with the modules that are ready on both sides of it. */
-function Ring({ nodes, items, rank }: Pick<Day, 'nodes' | 'items' | 'rank'>) {
+function Ring({ nodes, items, rank, go }: Pick<Day, 'nodes' | 'items' | 'rank'> & { go: (page: Page) => void }) {
   const ready = nodes.filter((n) => n.built);
   const rows = Math.ceil(ready.length / 2);
   const done = items.filter((i) => i.done).length;
-  const spot = (i: number) => ({ x: i % 2 ? 312 : 46, y: rows < 2 ? C.y : 50 + Math.floor(i / 2) * (148 / (rows - 1)) });
+  const spot = (i: number) => ({ x: i % 2 ? 312 : 46, y: rows < 2 ? C.y : (rows < 3 ? 50 : 32) + Math.floor(i / 2) * ((rows < 3 ? 148 : 178) / (rows - 1)) });
   return (
-    <svg className="mini" viewBox="0 0 358 262" role="img" aria-label={`${items.length ? `${done} of ${items.length} done today` : 'Nothing to do today'}. ${ready.map((n) => `${n.name}, level ${n.level}`).join('. ')}`}>
+    <svg className="mini" viewBox="0 0 358 262" role="group" aria-label={`${items.length ? `${done} of ${items.length} done today` : 'Nothing to do today'}. ${ready.map((n) => `${n.name}, level ${n.level}`).join('. ')}`}>
       <ellipse cx={C.x} cy={C.y} rx="140" ry="98" fill="none" stroke="#1c3b42" />
       {ready.map((n, i) => {
         const { x, y } = spot(i);
         const colour = GROUP_COLOUR[n.group];
         return (
-          <g key={n.id}>
+          <g key={n.id} {...((n.id === 'sleep' || n.id === 'gym') && { role: 'button', tabIndex: 0, 'aria-label': `Open ${n.name}`, onClick: () => go(n.id as Page), onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && go(n.id as Page) })}>
+            <rect x={x - 46} y={y - 28} width="92" height="76" fill="transparent" />
             <path d={`M${C.x} ${C.y}L${x} ${y}`} stroke={colour} strokeWidth="1.5" opacity=".5" />
             <circle cx={x} cy={y} r="26" fill="#061216" />
             <circle cx={x} cy={y} r="22" fill="none" stroke="#1f3c43" strokeWidth="5" />

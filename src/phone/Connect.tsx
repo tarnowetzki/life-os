@@ -37,8 +37,8 @@ export function Connect({ gone, back, done }: { gone: boolean; back?: () => void
       <main className="connect">
         <h1>Put Life OS on your Home Screen</h1>
         <ol className="how">
-          <li>Tap the Share button in Safari. It may be behind the three dots.</li>
-          <li>Choose Add to Home Screen, then Add.</li>
+          <li>Tap the Share button, the square with an arrow. In Safari it can be behind the three dots, in Chrome it is in the address bar.</li>
+          <li>Scroll down, choose Add to Home Screen, then Add.</li>
           <li>Open Life OS from your Home Screen to go on.</li>
         </ol>
         <button className="link" onClick={() => setHere(true)}>Use it in the browser instead</button>
