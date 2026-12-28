@@ -12,12 +12,13 @@ import { disconnect, openPhone, phone } from './backend';
 import { Connect } from './Connect';
 import { AddFood, Diet, type Adding } from './Diet';
 import { Gym } from './Gym';
+import { CheckIn, Mood, type Asked } from './Mood';
 import { Night, Sleep } from './Sleep';
 import { Today } from './Today';
 import { Todo } from './Todo';
 
 const KNOWN = { todo: TODO_SCHEMA, ...Object.fromEntries(MODULES.map((m) => [m.id, m.built?.schema ?? 0])) };
-export type Page = 'today' | 'todo' | 'gym' | 'sleep' | 'diet';
+export type Page = 'today' | 'todo' | 'gym' | 'sleep' | 'diet' | 'mood';
 
 /** Two pages with the same entries would write over each other, so only one may be open. */
 const alone = () => new Promise<boolean>((done) => {
@@ -32,6 +33,7 @@ export function App() {
   useStore();
   const [page, setPage] = useState<Page>('today');
   const [night, setNight] = useState<Day | null>(null);
+  const [asked, setAsked] = useState<Asked | null>(null);
   const [adding, setAdding] = useState<Adding | null>(null);
   const [dietDay, setDietDay] = useState<Day | null>(null);
   const [ready, setReady] = useState(false);
@@ -53,16 +55,22 @@ export function App() {
   const v = sync.view;
   if (!v.on || scan) return <Connect gone={v.gone} back={v.on ? () => setScan(false) : undefined} done={() => setScan(false)} />;
 
-  const gym = settings.moduleOn('gym'), sleep = settings.moduleOn('sleep'), diet = settings.moduleOn('diet');
+  const gym = settings.moduleOn('gym'), sleep = settings.moduleOn('sleep'), diet = settings.moduleOn('diet'), mood = settings.moduleOn('mood');
+  const level = (id: Page) => levelFor(MODULES.find((m) => m.id === id)!.built!.xp(today())).level;
   const go = (to: Page, fill: Day | null = null) => {
     setPage(to);
     setNight(fill);
     setAdding(null);
+    setAsked(null);
     setDietDay(null);
     window.scrollTo(0, 0);
   };
   const food = (a: Adding | null) => {
     setAdding(a);
+    window.scrollTo(0, 0);
+  };
+  const ask = (a: Asked | null) => {
+    setAsked(a);
     window.scrollTo(0, 0);
   };
   const light = <button className="sync-tab" onClick={() => setInfo(true)}><StatusLight />{statusText(v)}</button>;
@@ -71,12 +79,12 @@ export function App() {
       {store.error && <div className="alert" role="alert"><span className="grow">{store.error}</span><button className="link" onClick={() => store.fail(null)}>Close</button></div>}
       {(v.newer || store.hasNewer(KNOWN)) && <p className="notice small">Your laptop has a newer version. Close Life OS here and open it again to see everything.</p>}
       {v.clock !== null && <p className="notice small">The clock on this phone is wrong. Set it right, or older changes may count as newer ones.</p>}
-      <main key={`${page} ${!!night} ${!!adding}`}>
-        {night && sleep ? <Night first={night} close={() => go(page)} /> : page === 'todo' ? <Todo light={light} /> : page === 'diet' && diet ? (adding ? <AddFood adding={adding} close={() => food(null)} /> : <Diet light={light} day={dietDay} pick={setDietDay} open={food} />) : page === 'gym' && gym ? <Gym light={light} /> : page === 'sleep' && sleep ? <Sleep light={light} open={(day) => go('sleep', day)} level={levelFor(MODULES.find((m) => m.id === 'sleep')!.built!.xp(today())).level} /> : <Today light={light} go={go} fillNight={() => go('today', today())} />}
+      <main key={`${page} ${!!night} ${!!adding} ${!!asked}`}>
+        {night && sleep ? <Night first={night} close={() => go(page)} /> : asked && mood ? <CheckIn asked={asked} close={() => ask(null)} /> : page === 'todo' ? <Todo light={light} /> : page === 'diet' && diet ? (adding ? <AddFood adding={adding} close={() => food(null)} /> : <Diet light={light} day={dietDay} pick={setDietDay} open={food} />) : page === 'gym' && gym ? <Gym light={light} /> : page === 'sleep' && sleep ? <Sleep light={light} open={(day) => go('sleep', day)} level={level('sleep')} /> : page === 'mood' && mood ? <Mood light={light} open={ask} level={level('mood')} /> : <Today light={light} go={go} fillNight={() => go('today', today())} ask={ask} />}
       </main>
       <nav className="tabs" aria-label="Sections">
         {(['today', 'todo', ...(diet ? ['diet'] : []), ...(gym ? ['gym'] : [])] as ('today' | 'todo' | 'diet' | 'gym')[]).map((id) => (
-          <button key={id} aria-current={page === id || (id === 'today' && page === 'sleep') ? 'page' : undefined} onClick={() => go(id)}>{{ today: 'Today', todo: 'To do', diet: 'Diet', gym: 'Gym' }[id]}</button>
+          <button key={id} aria-current={page === id || (id === 'today' && (page === 'sleep' || page === 'mood')) ? 'page' : undefined} onClick={() => go(id)}>{{ today: 'Today', todo: 'To do', diet: 'Diet', gym: 'Gym' }[id]}</button>
         ))}
       </nav>
       {info && <Info close={() => setInfo(false)} scan={() => { setInfo(false); setScan(true); }} />}

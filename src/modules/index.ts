@@ -2,6 +2,7 @@ import type { LifeModule } from '../core/modules';
 import { diet } from './diet';
 import { discipline } from './discipline';
 import { gym } from './gym';
+import { mood } from './mood';
 import { sleep } from './sleep';
 import { stats } from './stats';
 import { steps } from './steps';
@@ -16,7 +17,7 @@ export const MODULES: LifeModule[] = [
   { id: 'steps', name: 'Steps', group: 'body', x: 100, y: 592, parent: 'stats', about: 'Steps from your iPhone and a daily goal', built: steps },
   { id: 'reading', name: 'Reading', group: 'mind', x: 598, y: 213, about: 'Books, pages, minutes and audiobooks' },
   { id: 'learning', name: 'Learning', group: 'mind', x: 741, y: 327, about: 'Courses and skills' },
-  { id: 'mood', name: 'Mood and energy', group: 'self', x: 259, y: 327, about: 'Mood, energy and stress' },
+  { id: 'mood', name: 'Mood', group: 'self', x: 259, y: 327, about: 'Mood, energy and stress', built: mood },
   { id: 'meditation', name: 'Meditation', group: 'self', x: 256, y: 136, parent: 'mood', about: 'Meditation minutes and a journal' },
   { id: 'deepwork', name: 'Deep work', group: 'work', x: 743, y: 489, about: 'Focus timer and distractions' },
   { id: 'career', name: 'Career', group: 'work', x: 602, y: 605, about: 'Projects, milestones and wins' },

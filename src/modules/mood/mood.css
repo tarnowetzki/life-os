@@ -1,0 +1,33 @@
+.mood > .panel:first-child { flex: 0 1 390px; }
+.mood-side { flex: 2 1 560px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.mood-side > .columns { flex: 1; }
+.mood-side > .columns > .panel { flex: 1 1 300px; }
+.mood-form { display: flex; flex-direction: column; gap: 18px; }
+.faces { display: grid; grid-template-columns: repeat(5, 1fr); }
+.faces button { padding: 4px 0; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--muted); transition: transform 0.15s; }
+.faces button:hover, .faces button:active { transform: scale(1.06); }
+.faces svg { display: block; margin: 0 auto 4px; }
+.faces .lit { color: var(--text); }
+.scale > div:not(.boxes) { display: flex; justify-content: space-between; align-items: baseline; }
+.boxes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 4px; }
+.boxes button { height: 44px; border-radius: 8px; background: var(--raised); transition: background 0.2s; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags > button:not(.link) { min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--raised); font-size: 15px; font-weight: 600; }
+.tags > button[aria-pressed='true'] { background: var(--accent) !important; color: var(--ink); }
+.own { display: flex; gap: 6px; }
+.own input { width: 150px; }
+.mood-form textarea { resize: vertical; min-height: 62px; user-select: text; }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.calendar small { text-align: center; font-weight: 600; }
+.calendar button { height: 40px; border-radius: 8px; background: #0a1b20; box-shadow: inset 0 0 0 1px #23424a; color: var(--muted); font: 600 14px var(--display); }
+.calendar .now { box-shadow: 0 0 0 2px #fff; }
+.mood-line, .mood-energy { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.mood-line { stroke: var(--text); opacity: 0.55; }
+.mood-energy { stroke: #74c8ff; stroke-dasharray: 1 6; }
+.together { display: flex; flex-direction: column; gap: 14px; }
+.together > div + div { border-top: 1px solid var(--track); padding-top: 14px; }
+.together p { margin: 4px 0 0; }
+.side-by { display: grid; grid-template-columns: 124px 1fr 28px; gap: 10px; align-items: center; margin-top: 6px; font-size: 14px; color: var(--muted); }
+.side-by i { height: 9px; border-radius: 5px; background: var(--track); overflow: hidden; }
+.side-by u { display: block; height: 100%; border-radius: 5px; }
+.side-by em { font: 500 15px var(--display); color: var(--text); }
