@@ -57,7 +57,7 @@ fn create_backup(state: State<'_, App>) -> Result<BackupInfo, String> {
 
 #[tauri::command]
 fn restore_backup(state: State<'_, App>, name: String) -> Result<(), String> {
-    lock(&state)?.restore(&name)
+    lock(&state)?.restore(&name, &[])
 }
 
 #[tauri::command]
@@ -82,7 +82,7 @@ fn start(dir: &std::path::Path, version: &str) -> Result<Db, String> {
             let _ = std::fs::remove_file(dir.join(format!("lifeos.db{end}")));
         }
         std::fs::rename(&live, &aside).map_err(|e| e.to_string())?;
-        let restored = Db::open(dir).and_then(|mut db| db.restore(&backup).map(|_| db));
+        let restored = Db::open(dir).and_then(|mut db| db.replace(&backup).map(|_| db));
         if restored.is_err() {
             let _ = std::fs::remove_file(&live);
             let _ = std::fs::rename(&aside, &live);
