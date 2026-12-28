@@ -49,6 +49,19 @@ Syncing needs a Google client, which is not in this repository. Without one the 
 
 For other builds, set `LIFEOS_GOOGLE_ID` and `LIFEOS_GOOGLE_SECRET` while building. `LIFEOS_DRIVE_FOLDER` makes a running copy use another folder than "Life OS".
 
+## iPhone steps
+
+A ready-made shortcut sends the steps of the last days from an iPhone to Life OS.
+
+1. Get it on the iPhone: [Life-OS-steps.shortcut](https://github.com/tarnowetzki/life-os-downloads/releases/latest/download/Life-OS-steps.shortcut). Open the file and tap Add Shortcut.
+2. In Life OS, turn on syncing. Then go to Settings, find iPhone steps and choose Set up. It shows two codes to scan with the shortcut, and where to paste them.
+3. In the Shortcuts app, make an automation that runs it when you open an app you use every day.
+
+The file here holds no key, so it is safe to share. **Never share your own copy once your key is in it.**
+Syncing needs a Google client that accepts your account. The one in the published installer only accepts its maker's account, so for now others have to build the app with their own, as described under [Syncing](#syncing).
+
+The file is `shortcut/Life-OS-steps.shortcut`, and `shortcut/build.py` makes it.
+
 ## Food data
 
 Diet's plain foods are in `src/modules/diet/plain-foods.json`, made by `scripts/plain-foods.py` from the U.S. Department of Agriculture's [FoodData Central](https://fdc.nal.usda.gov), which is in the public domain. Change the everyday names in `scripts/everyday-foods.txt`.
