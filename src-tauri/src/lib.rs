@@ -1,7 +1,11 @@
 mod db;
+mod google;
+mod live;
+mod sync;
 mod updates;
 
 use db::{BackupInfo, Db, Record, Write};
+use live::Live;
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard};
 use tauri::{Manager, State};
@@ -41,8 +45,10 @@ fn load(state: State<'_, App>) -> Result<Vec<Record>, String> {
 }
 
 #[tauri::command]
-fn save(state: State<'_, App>, writes: Vec<Write>) -> Result<(), String> {
-    lock(&state)?.save(writes)
+fn save(state: State<'_, App>, live: State<'_, Live>, writes: Vec<Write>) -> Result<(), String> {
+    lock(&state)?.save(writes)?;
+    live.saved();
+    Ok(())
 }
 
 #[tauri::command]
@@ -56,8 +62,11 @@ fn create_backup(state: State<'_, App>) -> Result<BackupInfo, String> {
 }
 
 #[tauri::command]
-fn restore_backup(state: State<'_, App>, name: String) -> Result<(), String> {
-    lock(&state)?.restore(&name, &[])
+fn restore_backup(state: State<'_, App>, live: State<'_, Live>, name: String) -> Result<(), String> {
+    let not_kept = sync::config(&state.db)?.skip;
+    lock(&state)?.restore(&name, &not_kept)?;
+    live.saved();
+    Ok(())
 }
 
 #[tauri::command]
@@ -82,7 +91,17 @@ fn start(dir: &std::path::Path, version: &str) -> Result<Db, String> {
             let _ = std::fs::remove_file(dir.join(format!("lifeos.db{end}")));
         }
         std::fs::rename(&live, &aside).map_err(|e| e.to_string())?;
-        let restored = Db::open(dir).and_then(|mut db| db.replace(&backup).map(|_| db));
+        let restored = Db::open(dir).and_then(|mut db| {
+            let old = db.device().to_string();
+            db.replace(&backup)?;
+            // It carries on as a new device, which takes the place of the old one in the list.
+            let mut c: sync::Config = db.note("sync")?;
+            c.was.push(old);
+            c.joined = sync::now();
+            c.hello = 0;
+            db.set_note("sync", &c)?;
+            Ok(db)
+        });
         if restored.is_err() {
             let _ = std::fs::remove_file(&live);
             let _ = std::fs::rename(&aside, &live);
@@ -99,6 +118,7 @@ pub fn run() {
         // Two copies writing to one file is asking for trouble, so show the open one instead.
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(w) = app.get_webview_window("main") {
+                let _ = w.show();
                 let _ = w.unminimize();
                 let _ = w.set_focus();
             }
@@ -111,8 +131,22 @@ pub fn run() {
             };
             std::fs::create_dir_all(&dir)?;
             let db = start(&dir, &app.package_info().version.to_string());
+            app.manage(Live::new(&dir));
             app.manage(App { db: Mutex::new(db), dir });
+            tauri::async_runtime::spawn(live::run(app.handle().clone()));
             Ok(())
+        })
+        .on_window_event(|window, event| match event {
+            tauri::WindowEvent::Focused(true) => {
+                if let Some(live) = window.try_state::<Live>() {
+                    live.looked_at();
+                }
+            }
+            tauri::WindowEvent::CloseRequested { api, .. } if live::goodbye(window.app_handle()) => {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+            _ => {}
         })
         .invoke_handler(tauri::generate_handler![
             load,
@@ -121,6 +155,14 @@ pub fn run() {
             create_backup,
             restore_backup,
             open_backups,
+            live::sync_view,
+            live::sync_sign_in,
+            live::sync_cancel,
+            live::sync_start,
+            live::sync_now,
+            live::sync_change,
+            live::sync_remove,
+            live::sync_sign_out,
             updates::version_info,
             updates::check_update,
             updates::install_update,

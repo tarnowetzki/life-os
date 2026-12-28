@@ -199,6 +199,8 @@ impl Db {
     /// Carries on under a new name in the log, with everything still to be sent.
     pub fn become_new_device(&mut self) -> Result<()> {
         self.device = self.new_device()?;
+        // Read Drive afresh too, which finds out what need not be sent after all.
+        self.set_note("seen", &BTreeMap::<String, Seen>::new())?;
         self.send_everything_again()
     }
 

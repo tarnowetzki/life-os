@@ -20,6 +20,12 @@ serde_json = "1"
 chrono = "0.4"
 uuid = { version = "1", features = ["v4"] }
 rusqlite = { version = "0.44.0", features = ["bundled", "backup"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "sync", "time"] }
+sha2 = "0.11"
+base64 = "0.23"
+keyring = { version = "3", default-features = false, features = ["windows-native"] }
 
 [profile.release]
 codegen-units = 1
