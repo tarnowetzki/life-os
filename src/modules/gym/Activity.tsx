@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { longDay, shortDay } from '../../core/dates';
+import { longDay, shortDay, type Day } from '../../core/dates';
 import { useStore } from '../../core/store';
 import { useToday } from '../../core/useToday';
 import { Panel } from '../../ui/parts';
 import * as data from './data';
-import { cap, f1, MUSCLES, TUNING, type Muscle } from './logic';
+import { cap, f1, MUSCLES, TUNING, type Activity as Logged, type Muscle } from './logic';
 import { Body, KINDS, num, Segments, SHADES, Stepper, Suggest } from './parts';
 
 export interface Form {
@@ -21,12 +21,14 @@ export interface Form {
   muscles: Muscle[];
   saved?: string;
 }
-const EFFORTS = [{ id: 0, name: 'Easy' }, { id: 1, name: 'Moderate' }, { id: 2, name: 'Hard' }];
+export const EFFORTS = [{ id: 0, name: 'Easy' }, { id: 1, name: 'Moderate' }, { id: 2, name: 'Hard' }];
 const STYLES = [{ id: 'steady', name: 'Steady' }, { id: 'intervals', name: 'Intervals' }] as const;
 
 /** Starts from the last time, so usually only a number or two has to change. */
-export function blankForm(kind: 'cardio' | 'sport', name = data.lastOf(kind)?.name ?? (kind === 'cardio' ? 'Run' : 'Football')): Form {
-  const last = data.lastOf(kind, name);
+export function blankForm(kind: 'cardio' | 'sport', until?: Day, name = data.lastOf(kind, undefined, until)?.name ?? (kind === 'cardio' ? 'Run' : 'Football')): Form {
+  return formOf(name, data.lastOf(kind, name, until));
+}
+export function formOf(name: string, last?: Logged): Form {
   return {
     name, query: null,
     minutes: String(last?.minutes ?? 30), km: last?.km ? String(last.km) : '', effort: last?.effort ?? 1,
@@ -44,14 +46,25 @@ function speed(name: string, minutes: number, km: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} per km`;
 }
 
-export function Activity({ kinds, kind, form: f, onForm, overview }: { kinds: ReactNode; kind: 'cardio' | 'sport'; form: Form; onForm: (f: Form) => void; overview: () => void }) {
+export function Activity({ kinds, kind, form: f, onForm, overview, past: edit }: {
+  kinds: ReactNode; kind: 'cardio' | 'sport'; form: Form; onForm: (f: Form) => void; overview: () => void;
+  /** Set when this comes from the calendar. Saving then goes straight back to it. */
+  past?: data.Edit;
+}) {
   useStore();
-  const now = useToday();
+  const today = useToday();
+  const now = edit?.day ?? today;
+  const old = edit?.activity;
   const [over, setOver] = useState<Muscle | null>(null);
   const cardio = kind === 'cardio';
   const saved = f.saved ? data.activities().find((a) => a.id === f.saved) : undefined;
   const set = (change: Partial<Form>) => { if (!saved) onForm({ ...f, ...change }); };
-  const choose = (name: string) => { if (!saved) onForm(blankForm(kind, name)); };
+  const choose = (name: string) => {
+    if (saved) return;
+    const fresh = blankForm(kind, edit?.day, name);
+    // Correcting the name of something already logged leaves its numbers alone.
+    onForm(old ? { ...f, name, query: null, muscles: fresh.muscles } : fresh);
+  };
 
   const names = data.activityNames(kind);
   const query = (f.query ?? '').trim();
@@ -64,7 +77,7 @@ export function Activity({ kinds, kind, form: f, onForm, overview }: { kinds: Re
 
   const minutes = num(f.minutes);
   const km = cardio ? num(f.km) : 0;
-  const past = data.activities().filter((a) => a.kind === kind && a.name === f.name && a.id !== f.saved);
+  const past = data.activities().filter((a) => a.kind === kind && a.name === f.name && a.id !== f.saved && a.id !== old?.id && a.day <= now && (!old || a.day < now || a.at < old.at));
   const last = past.at(-1);
   const useKm = cardio && (last ? !!last.km || km > 0 : km > 0);
   const value = (a: { minutes: number; km?: number }) => (useKm ? a.km ?? 0 : a.minutes);
@@ -79,7 +92,8 @@ export function Activity({ kinds, kind, form: f, onForm, overview }: { kinds: Re
       day: now, kind, name: f.name, minutes, effort: f.effort, muscles: f.muscles,
       ...(km ? { km } : {}),
       ...(cardio && f.style === 'intervals' ? { intervals: { rounds: num(f.rounds), hard: num(f.hard), easy: num(f.easy) } } : {}),
-    });
+    }, old);
+    if (edit) return overview();
     onForm({ ...f, query: null, saved: id });
   };
   const undo = () => {
@@ -96,7 +110,7 @@ export function Activity({ kinds, kind, form: f, onForm, overview }: { kinds: Re
         {kinds}
         <div>
           <h2 className="page-title">{KINDS[kind].name}</h2>
-          <span className="muted">{longDay(now)}. {last ? `Filled in with your last ${f.name.toLowerCase()}, ${last.day === now ? 'today' : shortDay(last.day)}.` : 'First time, so nothing is filled in from before.'}</span>
+          <span className="muted">{longDay(now)}. {old ? 'Change what you need, then save.' : last ? `Filled in with your last ${f.name.toLowerCase()}, ${last.day === today ? 'today' : shortDay(last.day)}.` : 'First time, so nothing is filled in from before.'}</span>
         </div>
         <Panel className="activity">
           <div className="field">
@@ -135,9 +149,9 @@ export function Activity({ kinds, kind, form: f, onForm, overview }: { kinds: Re
               const isNow = i === bars.length - 1;
               const [, m, d] = b.day.split('-').map(Number);
               return (
-                <div key={b.id} title={`${isNow ? 'Now' : shortDay(b.day)}: ${b.km ? `${f1(b.km)} km, ` : ''}${f1(b.minutes)} min`}>
+                <div key={b.id} title={`${isNow && !edit ? 'Now' : shortDay(b.day)}: ${b.km ? `${f1(b.km)} km, ` : ''}${f1(b.minutes)} min`}>
                   <span><i className={isNow ? 'now' : ''} style={{ height: `${Math.max(3, (value(b) / top) * 100)}%`, background: KINDS[kind].colour }} /></span>
-                  <small>{isNow ? 'Now' : `${d}/${m}`}</small>
+                  <small>{isNow && !edit ? 'Now' : `${d}/${m}`}</small>
                 </div>
               );
             })}
@@ -156,7 +170,10 @@ export function Activity({ kinds, kind, form: f, onForm, overview }: { kinds: Re
             </div>
           </Panel>
         ) : (
-          <Panel><button className="primary" disabled={!minutes} onClick={save}>Save {f.name.toLowerCase()}</button></Panel>
+          <Panel>
+            <button className="primary" disabled={!minutes} onClick={save}>{old ? 'Save changes' : `Save ${f.name.toLowerCase()}`}</button>
+            {edit && <button className="link" onClick={overview}>Cancel</button>}
+          </Panel>
         )}
       </div>
     </>

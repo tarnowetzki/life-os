@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import type { Day } from '../../core/dates';
 import { useStore } from '../../core/store';
 import { useToday } from '../../core/useToday';
-import { Activity, blankForm, type Form } from './Activity';
+import { Activity, blankForm, formOf, type Form } from './Activity';
 import * as data from './data';
 import { f1, nextWorkout, type Kind } from './logic';
 import { Overview } from './Overview';
@@ -25,6 +26,14 @@ export function Screen() {
   const [exercise, setExercise] = useState<string | null>(null);
   const [view, setView] = useState<View>('climb');
 
+  /** The day picked in the calendar, and what is being changed on it. */
+  const [day, setDay] = useState<Day | null>(null);
+  const [edit, setEdit] = useState<data.Edit | null>(null);
+  const change = (e: data.Edit) => {
+    setEdit(e);
+    window.scrollTo(0, 0);
+  };
+
   /** A saved one has been dealt with, so coming back starts a new one. */
   const start = (k: Kind) => {
     if (k === 'weights') {
@@ -35,6 +44,7 @@ export function Screen() {
     setTab('workout');
   };
   const pickTab = (t: Tab) => {
+    setEdit(null);
     if (t === 'workout' && tab !== 'workout') {
       setFinished(null);
       setForms({ cardio: forms.cardio?.saved ? undefined : forms.cardio, sport: forms.sport?.saved ? undefined : forms.sport });
@@ -56,13 +66,7 @@ export function Screen() {
     return last.day === now ? `Saved today: ${last.name}` : `Last: ${last.name}, ${last.km ? `${f1(last.km)} km` : `${f1(last.minutes)} min`}`;
   };
 
-  const kinds = (
-    <div className="cards">
-      {(Object.keys(KINDS) as Kind[]).map((k) => (
-        <button key={k} className="card" aria-pressed={k === kind} onClick={() => setKind(k)}><i style={{ background: KINDS[k].colour }} /><span><b>{KINDS[k].name}</b><small>{about(k)}</small></span></button>
-      ))}
-    </div>
-  );
+  const kinds = <Kinds value={kind} onPick={setKind} about={about} />;
 
   return (
     <div className="gym">
@@ -74,9 +78,34 @@ export function Screen() {
             : <Activity key={kind} kinds={kinds} kind={kind} form={forms[kind] ?? blankForm(kind)} onForm={(f) => setForms({ ...forms, [kind]: f })} overview={() => pickTab('overview')} />}
         </div>
       )}
-      {tab === 'overview' && <Overview start={start} see={see} />}
+      {tab === 'overview' && (edit ? <Past edit={edit} see={see} onDone={() => setEdit(null)} /> : <Overview start={start} see={see} day={day} onDay={setDay} change={change} />)}
       {tab === 'split' && <div className="gym-cols"><Split /></div>}
       {tab === 'progress' && <div className="gym-cols"><Progress exercise={exercise} onExercise={setExercise} view={view} onView={setView} /></div>}
+    </div>
+  );
+}
+
+const Kinds = ({ value, onPick, about }: { value: Kind; onPick: (k: Kind) => void; about: (k: Kind) => string }) => (
+  <div className="cards">
+    {(Object.keys(KINDS) as Kind[]).map((k) => (
+      <button key={k} className="card" aria-pressed={k === value} onClick={() => onPick(k)}><i style={{ background: KINDS[k].colour }} /><span><b>{KINDS[k].name}</b><small>{about(k)}</small></span></button>
+    ))}
+  </div>
+);
+
+/** The same screens as for today, for something logged before or a day that was missed. */
+function Past({ edit, see, onDone }: { edit: data.Edit; see: (exercise: string) => void; onDone: () => void }) {
+  const { day, session, activity } = edit;
+  const [kind, setKind] = useState<Kind>(activity?.kind ?? 'weights');
+  const [workout, setWorkout] = useState<string | null>(null);
+  const [forms, setForms] = useState<{ cardio?: Form; sport?: Form }>(activity ? { [activity.kind]: formOf(activity.name, activity) } : {});
+  const adding = { weights: 'A workout you forgot', cardio: 'A run, ride or swim', sport: 'A match or a game' };
+  const kinds = session || activity ? null : <Kinds value={kind} onPick={setKind} about={(k) => adding[k]} />;
+  return (
+    <div className="gym-cols">
+      {kind === 'weights'
+        ? <Workout kinds={kinds} picked={workout} onPick={setWorkout} finished={null} onFinished={() => {}} see={see} past={edit} onDone={onDone} />
+        : <Activity key={kind} kinds={kinds} kind={kind} form={forms[kind] ?? blankForm(kind, day)} onForm={(f) => setForms({ ...forms, [kind]: f })} overview={onDone} past={edit} />}
     </div>
   );
 }

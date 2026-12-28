@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { saveWeight, weightOn } from '../../core/body';
 import { addDays, daysBetween, longDay, WEEKDAYS, weekday, weekStart, type Day } from '../../core/dates';
 import { RANKS } from '../../core/ranks';
@@ -6,12 +6,13 @@ import { useStore } from '../../core/store';
 import { useToday } from '../../core/useToday';
 import { ConsistencyChart } from '../../ui/charts';
 import { Bar, Panel, RankBadge } from '../../ui/parts';
+import { EFFORTS } from './Activity';
 import * as data from './data';
 import {
   cap, count, daysTrained, f1, kgText, ladder, liftRank, listing, MUSCLES, nextWorkout, overallStep, RANKED, recovery, weeklyGoal, weekStreak,
   type Kind, type Muscle, type Recovery, type Table,
 } from './logic';
-import { Body, KINDS, num, Segments, Stepper } from './parts';
+import { Ask, Body, KINDS, num, Segments, Stepper } from './parts';
 
 const STATES: { id: Recovery['state']; name: string; colour: string }[] = [
   { id: 'trained', name: 'Just trained', colour: '#c9fff2' },
@@ -20,7 +21,10 @@ const STATES: { id: Recovery['state']; name: string; colour: string }[] = [
 ];
 const ORDER: Kind[] = ['weights', 'cardio', 'sport'];
 
-export function Overview({ start, see }: { start: (kind: Kind) => void; see: (exercise: string) => void }) {
+export function Overview({ start, see, day, onDay, change }: {
+  start: (kind: Kind) => void; see: (exercise: string) => void;
+  day: Day | null; onDay: (day: Day | null) => void; change: (e: data.Edit) => void;
+}) {
   useStore();
   const now = useToday();
   const split = data.split();
@@ -51,7 +55,7 @@ export function Overview({ start, see }: { start: (kind: Kind) => void; see: (ex
         <Strength see={see} now={now} />
       </div>
       <div className="columns">
-        <Consistency now={now} />
+        <Consistency now={now} day={day} onDay={onDay} change={(e) => (e.day === now && !e.session && !e.activity ? start('weights') : change(e))} />
         <Week now={now} />
       </div>
     </div>
@@ -138,7 +142,7 @@ function RankForm({ kg, table, onDone }: { kg: number | null; table: Table | nul
   );
 }
 
-function Consistency({ now }: { now: Day }) {
+function Consistency({ now, day, onDay, change }: { now: Day; day: Day | null; onDay: (day: Day | null) => void; change: (e: data.Edit) => void }) {
   const [only, setOnly] = useState<Kind | 'rest' | null>(null);
   const days = data.days();
   const goal = weeklyGoal(data.split());
@@ -158,9 +162,11 @@ function Consistency({ now }: { now: Day }) {
     <Panel className="wide" title="Consistency, last 12 weeks">
       <ConsistencyChart
         now={now}
+        picked={day ?? undefined}
+        onPick={(d) => onDay(d === day ? null : d)}
         mark={(monday) => (daysTrained(days, monday, now) >= goal ? <span className="reached">✓</span> : null)}
         cell={(d) => {
-          if (d > now || d < began) return { tone: 'out', text: d > now ? 'still to come' : 'before you started', off: true };
+          if (d > now || d < began) return { tone: 'out', text: d > now ? 'still to come' : 'nothing logged', off: d > now };
           const kinds = kindsOn(d);
           if (!kinds.length) return { tone: d === now ? 'open' : 'rest', text: d === now ? 'nothing logged yet' : 'rest day', dim: !!only && (only !== 'rest' || d === now) };
           const dim = !!only && !kinds.includes(only as Kind);
@@ -176,8 +182,44 @@ function Consistency({ now }: { now: Day }) {
           </>
         }
       />
-      <span className="muted small">✓ weekly target reached. A split square is two kinds in one day.</span>
+      <span className="muted small">✓ weekly target reached. A split square is two kinds in one day.{day ? '' : ' Click a day to change it.'}</span>
+      {day && <DayLog key={day} day={day} change={change} />}
     </Panel>
+  );
+}
+
+function DayLog({ day, change }: { day: Day; change: (e: data.Edit) => void }) {
+  const [gone, setGone] = useState<{ name: string; remove: () => void } | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current?.scrollIntoView({ block: 'nearest' }); }, []);
+  const logged = [
+    ...data.sessions().filter((s) => s.day === day).map((session) => {
+      const names = session.exercises.flatMap((x) => data.find(x.exercise)?.name ?? []);
+      return {
+        id: session.id, kind: 'weights' as Kind, name: `${session.name} workout`, edit: { day, session }, remove: () => void data.deleteSession(session.id),
+        text: `${count(session.exercises.reduce((n, x) => n + x.sets.length, 0), 'set')}, ${listing(names)}`,
+      };
+    }),
+    ...data.activities().filter((a) => a.day === day).map((activity) => ({
+      id: activity.id, kind: activity.kind as Kind, name: activity.name, edit: { day, activity }, remove: () => void data.deleteActivity(activity.id),
+      text: [`${f1(activity.minutes)} min`, activity.km ? `${f1(activity.km)} km` : '', EFFORTS[activity.effort].name].filter(Boolean).join(', '),
+    })),
+  ];
+  return (
+    <div className="day-log" ref={box}>
+      <h2>{longDay(day)}</h2>
+      {logged.map((l) => (
+        <div className="row" key={l.id}>
+          <i className="swatch" style={{ background: KINDS[l.kind].colour }} />
+          <span className="grow"><b>{l.name}</b><small>{l.text}</small></span>
+          <button className="link" aria-label={`Edit ${l.name}`} onClick={() => change(l.edit)}>Edit</button>
+          <button className="link" aria-label={`Delete ${l.name}`} onClick={() => setGone(l)}>Delete</button>
+        </div>
+      ))}
+      {!logged.length && <p className="muted">Nothing logged on this day.</p>}
+      <button className="quiet" onClick={() => change({ day })}>Add something for this day</button>
+      {gone && <Ask title={`Delete ${gone.name}?`} text={`This removes it from ${longDay(day)}, and from your progress and XP.`} yes="Delete it" onYes={gone.remove} onClose={() => setGone(null)} />}
+    </div>
   );
 }
 

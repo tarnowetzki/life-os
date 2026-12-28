@@ -29,33 +29,40 @@ export interface Finished {
   rows: Row[];
 }
 
-export function Workout({ kinds, picked, onPick, finished, onFinished, see }: {
+export function Workout({ kinds, picked, onPick, finished, onFinished, see, past, onDone }: {
   kinds: ReactNode;
   picked: string | null; onPick: (id: string | null) => void;
   finished: Finished | null; onFinished: (f: Finished | null) => void;
   see: (exercise: string) => void;
+  /** Set when this isn't the workout of today, but one from the calendar. */
+  past?: data.Edit; onDone?: () => void;
 }) {
   useStore();
   const now = useToday();
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const [open, setOpen] = useState(0);
   const [over, setOver] = useState<Muscle | null>(null);
+  // Changes to an earlier day are kept here until they are saved, apart from the workout in progress.
+  const [own, setOwn] = useState<Record<string, Row[]>>({});
+  const old = past?.session;
   const split = data.split();
-  const next = nextWorkout(split, data.sessions(), now);
+  const next = nextWorkout(split, past ? data.sessions().filter((s) => s.day <= past.day) : data.sessions(), past?.day ?? now);
   const session = finished ? data.sessions().find((s) => s.id === finished.session) : undefined;
-  const id = (session && finished!.workout) ?? picked ?? data.openDraft() ?? next?.workout.id;
-  const workout = split.workouts.find((w) => w.id === id) ?? next?.workout ?? split.workouts[0];
+  const id = (session && finished!.workout) ?? picked ?? (past ? undefined : data.openDraft()) ?? next?.workout.id;
+  const workout = old ? { id: old.workout, name: old.name, exercises: [] } : split.workouts.find((w) => w.id === id) ?? next?.workout ?? split.workouts[0];
 
-  const draft = session ? undefined : data.draft(workout.id);
-  const day = session?.day ?? draft?.day ?? now;
+  const draft = session || past ? undefined : data.draft(workout.id);
+  const day = past?.day ?? session?.day ?? draft?.day ?? now;
+  const until = old ?? session ?? past?.day;
   const bodyWeight = weightOn(day);
-  const rows: Row[] = (session && finished!.rows) ?? draft?.exercises ?? workout.exercises.flatMap((p) => {
+  const rows: Row[] = own[workout.id] ?? old?.exercises.map((x) => ({ ...x, sets: x.sets.map((s) => ({ kg: kgText(s.kg), reps: String(s.reps), ok: true })) })) ?? (session && finished!.rows) ?? draft?.exercises ?? workout.exercises.flatMap((p) => {
     const e = data.find(p.exercise);
-    return e ? [{ exercise: e.id, low: p.low, high: p.high, sets: startSets(data.history(e.id), p, e) }] : [];
+    return e ? [{ exercise: e.id, low: p.low, high: p.high, sets: startSets(data.history(e.id, until), p, e) }] : [];
   });
   const edit = (change: (rows: Row[]) => void) => {
     const copy = rows.map((r) => ({ ...r, sets: r.sets.map((s) => ({ ...s })) }));
     change(copy);
+    if (past) return setOwn({ ...own, [workout.id]: copy });
     data.setDraft(workout.id, copy);
     redraw();
   };
@@ -64,7 +71,7 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see }: {
     const e = data.find(row.exercise);
     if (!e) return [];
     const done = row.sets.filter((s) => s.ok && filled(s, e)).map(parse);
-    return [{ row, i, e, done, before: data.history(e.id, session), all: done.length === row.sets.length, best: bestOf(done, e, bodyWeight) }];
+    return [{ row, i, e, done, before: data.history(e.id, until), all: done.length === row.sets.length, best: bestOf(done, e, bodyWeight) }];
   });
   const load = noLoad();
   list.forEach((x) => addLoad(load, x.e, x.done.length));
@@ -92,6 +99,12 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see }: {
   };
   const finish = () => {
     const exercises = list.filter((x) => x.done.length).map(({ row, done }) => ({ exercise: row.exercise, low: row.low, high: row.high, sets: done }));
+    if (past) {
+      // An exercise this version doesn't know can't be shown, but it isn't thrown away either.
+      const unknown = old?.exercises.filter((x) => !data.find(x.exercise)) ?? [];
+      data.saveSession({ day, workout: workout.id, name: workout.name, exercises: [...exercises, ...unknown] }, old);
+      return onDone!();
+    }
     onFinished({ session: data.saveSession({ day, workout: workout.id, name: workout.name, exercises }), workout: workout.id, rows });
     data.setDraft(workout.id, null);
     onPick(null);
@@ -107,13 +120,13 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see }: {
   const add = (ex: string) => {
     const e = data.find(ex)!;
     const { low, high } = data.rangeFor(ex);
-    edit((r) => r.push({ exercise: ex, low, high, sets: startSets(data.history(ex), { exercise: ex, sets: 3, low, high }, e) }));
+    edit((r) => r.push({ exercise: ex, low, high, sets: startSets(data.history(ex, until), { exercise: ex, sets: 3, low, high }, e) }));
     setOpen(rows.length);
   };
 
   const isNext = next?.workout.id === workout.id;
-  const where = isNext && next.day !== now ? `Planned for ${longDay(next.day).split(/,? /)[0]}.` : isNext ? 'Next in your split.' : ticked ? 'Not finished yet.' : 'Picked by you.';
-  const how = list.some((x) => x.before.length) ? 'Filled in from last time.' : 'Fill in what you lift.';
+  const where = old ? 'Untick a set to leave it out.' : past ? 'Adding it afterwards.' : isNext && next.day !== now ? `Planned for ${longDay(next.day).split(/,? /)[0]}.` : isNext ? 'Next in your split.' : ticked ? 'Not finished yet.' : 'Picked by you.';
+  const how = old ? '' : list.some((x) => x.before.length) ? `Filled in from ${past ? 'the time before' : 'last time'}.` : 'Fill in what you lift.';
 
   return (
     <>
@@ -124,7 +137,7 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see }: {
             <h2 className="page-title">{/day|workout|body/i.test(workout.name) ? workout.name : `${workout.name} day`}</h2>
             <span className="muted">{longDay(day)}. {session ? 'Saved.' : `${where} ${how}`}</span>
           </div>
-          <Segments label="Which workout" value={workout.id} options={split.workouts} onPick={(w) => { onFinished(null); onPick(w); setOpen(0); }} />
+          {!old && <Segments label="Which workout" value={workout.id} options={split.workouts} onPick={(w) => { onFinished(null); onPick(w); setOpen(0); }} />}
         </div>
         <Panel className="exercises">
           {list.map(({ row, i, e, done, before, all, best }) => {
@@ -136,7 +149,7 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see }: {
             const swap = advice.kind === 'first' ? null
               : moved ? { name: `Stay at ${loadText(last![0].kg, e) || 'your own weight'}`, sets: last! }
               : { name: advice.kind === 'up' ? 'Move up' : advice.kind === 'back' ? 'Drop back' : 'Use it', sets: advice.sets };
-            const flag = all && c.moveUp ? 'Move up next time'
+            const flag = past ? '' : all && c.moveUp ? 'Move up next time'
               : c.newBest ? 'New best'
               : all && c.heavier ? `+${kgText(c.heavier)} kg`
               : moved && !done.length ? 'Time to move up'
@@ -147,14 +160,14 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see }: {
                 <button className="exercise-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? -1 : i)}>
                   <span className="grow">
                     <span className="exercise-name">{e.name}<Trend label={trend(data.history(e.id), range, unitOf(e, bodyWeight), now).label} /></span>
-                    <span className="muted">{all ? setsText(done, e) : last ? `Last time ${setsText(last, e)}` : 'New exercise'}</span>
+                    <span className="muted">{all ? setsText(done, e) : last ? `${past ? 'Time before' : 'Last time'} ${setsText(last, e)}` : 'New exercise'}</span>
                   </span>
                   <span className="flag">{flag}</span>
                   <span className="dots">{row.sets.map((s, j) => <i key={j} className={s.ok ? 'on' : ''} />)}</span>
                 </button>
                 {isOpen && (
                   <div className="sets">
-                    <div className="advice">
+                    {!past && <div className="advice">
                       <span>{together(adviceText(advice, before, range, e))}</span>
                       {swap && !session && (
                         <button className="link" onClick={() => edit((r) => r[i].sets.forEach((s, j) => {
@@ -162,10 +175,10 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see }: {
                           if (!s.ok) Object.assign(s, { kg: kgText(to.kg), reps: String(to.reps) });
                         }))}>{swap.name}</button>
                       )}
-                    </div>
+                    </div>}
                     <div className="set muted">
                       <span /><span className="mid">{e.type === 'weight' ? 'Weight, kg' : 'Added weight, kg'}</span>
-                      <span className="mid">{e.type === 'time' ? 'Seconds' : 'Reps'}, {rangeText(range)}</span><span>Last time</span><span />
+                      <span className="mid">{e.type === 'time' ? 'Seconds' : 'Reps'}, {rangeText(range)}</span><span>{past ? 'Time before' : 'Last time'}</span><span />
                     </div>
                     {row.sets.map((s, j) => (
                       <div className="set" key={j}>
@@ -180,7 +193,7 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see }: {
                       {!session && (
                         <>
                           <button className="quiet" onClick={() => tickAll(i, e, all)}>{all ? 'Untick all sets' : 'All sets done'}</button>
-                          <button className="link" onClick={() => edit((r) => r[i].sets.push({ ...r[i].sets.at(-1)!, ok: false }))}>Add a set</button>
+                          <button className="link" onClick={() => edit((r) => r[i].sets.push({ ...r[i].sets.at(-1)!, ok: !!old }))}>Add a set</button>
                           {row.sets.length > 1 && <button className="link" onClick={() => edit((r) => r[i].sets.pop())}>Remove a set</button>}
                         </>
                       )}
@@ -201,13 +214,14 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see }: {
             heavier={live.before.length > 0 && num(live.row.sets[0].kg) > live.before.at(-1)!.sets[0].kg}
           />
         )}
-        <Panel title="Muscles hit today" side={over ? `${cap(over)}: ${count(load[over], 'set')}` : 'Fills in as you tick sets'}>
+        <Panel title={past ? 'Muscles hit' : 'Muscles hit today'} side={over ? `${cap(over)}: ${count(load[over], 'set')}` : 'Fills in as you tick sets'}>
           <Body label={`Shaded by sets done: ${MUSCLES.filter((m) => load[m]).join(', ') || 'none yet'}.`} colour={(m) => shade(load[m])} over={over} onOver={setOver} />
         </Panel>
         {session ? <Summary session={session} undo={undo} see={see} /> : (
           <Panel title={`${ticked} of ${rows.reduce((n, r) => n + r.sets.length, 0)} sets done`} side={kilos ? `${big(kilos)} kg lifted` : undefined}>
-            <button className="primary" disabled={!ticked} onClick={finish}>Finish workout</button>
-            <button className="link" disabled={!list.some((x) => x.row.sets.some((s) => filled(s, x.e)))} onClick={tickEverything}>I did everything as filled in</button>
+            <button className="primary" disabled={!ticked} onClick={finish}>{old ? 'Save changes' : past ? 'Save workout' : 'Finish workout'}</button>
+            {!old && <button className="link" disabled={!list.some((x) => x.row.sets.some((s) => filled(s, x.e)))} onClick={tickEverything}>I did everything as filled in</button>}
+            {past && <button className="link" onClick={onDone}>Cancel</button>}
           </Panel>
         )}
       </div>

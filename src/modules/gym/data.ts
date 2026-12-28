@@ -128,29 +128,41 @@ const pasts = once(() => {
   }
   return out;
 });
-/** Every session of one exercise, oldest first. With `before`, only what came before that session. */
-export function history(exercise: string, before?: Session): Past[] {
+/** Every session of one exercise, oldest first. With `before`, only what came before that session, or up to that day. */
+export function history(exercise: string, before?: Session | Day): Past[] {
   const all = pasts().get(exercise) ?? [];
   if (!before) return all;
+  if (typeof before === 'string') return all.filter((p) => p.day <= before);
   const at = all.findIndex((p) => p.session === before.id);
-  return at < 0 ? all : all.slice(0, at);
+  return at < 0 ? all.filter((p) => p.day <= before.day) : all.slice(0, at);
 }
 export const trainedExercises = () => [...pasts().keys()];
 
-export function saveSession(s: Omit<Session, 'id' | 'at'>): string {
-  const id = newId();
-  void store.save([record('session', { ...s, id, at: Date.now() } as Session)]);
+/** What a change to an earlier one replaces. It keeps its place in the day. */
+type Was = { id: string; at: number };
+const place = (was?: Was): Was => ({ id: was?.id ?? newId(), at: was?.at ?? Date.now() });
+
+export function saveSession(s: Omit<Session, 'id' | 'at'>, was?: Was): string {
+  const { id, at } = place(was);
+  void store.save([record('session', { ...s, id, at } as Session)]);
   return id;
 }
 export const deleteSession = (id: string) => store.save([remove('session', id)]);
 
-export const saveActivity = (a: Omit<Activity, 'id' | 'at'>) => {
-  const id = newId();
-  void store.save([record('activity', { ...a, id, at: Date.now() } as Activity)]);
+export const saveActivity = (a: Omit<Activity, 'id' | 'at'>, was?: Was) => {
+  const { id, at } = place(was);
+  void store.save([record('activity', { ...a, id, at } as Activity)]);
   return id;
 };
 export const deleteActivity = (id: string) => store.save([remove('activity', id)]);
-export const lastOf = (kind: Kind, name?: string) => activities().findLast((a) => a.kind === kind && (!name || a.name === name));
+export const lastOf = (kind: Kind, name?: string, until?: Day) => activities().findLast((a) => a.kind === kind && (!name || a.name === name) && (!until || a.day <= until));
+
+/** Changing something logged before, or adding something to an earlier day. */
+export interface Edit {
+  day: Day;
+  session?: Session;
+  activity?: Activity;
+}
 
 // ---- cardio and sport ----
 
