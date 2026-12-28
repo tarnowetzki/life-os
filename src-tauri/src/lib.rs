@@ -1,6 +1,7 @@
 mod db;
 mod google;
 mod live;
+mod steps;
 mod sync;
 mod updates;
 
@@ -163,6 +164,9 @@ pub fn run() {
             live::sync_change,
             live::sync_remove,
             live::sync_sign_out,
+            steps::steps_view,
+            steps::steps_read,
+            steps::steps_saved,
             updates::version_info,
             updates::check_update,
             updates::install_update,

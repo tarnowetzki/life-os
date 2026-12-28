@@ -70,6 +70,12 @@ export interface SyncView {
 export const NOT_SYNCING: SyncView = {
   available: true, on: false, status: 'synced', problem: '', waiting: 0, last: 0, account: '', names: {}, devices: [], skip: [], older: [], newer: false, clock: null, gone: false,
 };
+export interface StepsView {
+  /** iCloud Drive was found on this computer. */
+  icloud: boolean;
+  on: boolean;
+  last: number;
+}
 export interface Found {
   before: [name: string, synced: number] | null;
   entries: number;
@@ -97,6 +103,10 @@ export interface Backend {
   syncChange(id: string, name: string, skip: string[]): Promise<void>;
   syncRemove(id: string): Promise<void>;
   syncSignOut(): Promise<void>;
+  stepsView(): Promise<StepsView>;
+  stepsRead(): Promise<{ text: string; written: number } | null>;
+  /** The days in the file are saved, so it can be deleted. */
+  stepsSaved(written: number): Promise<void>;
   /** `changed` means that entries may have changed too, not just the status. */
   onSync(fn: (changed: boolean) => void): Promise<() => void>;
 }
@@ -121,6 +131,9 @@ const app: Backend = {
   syncChange: (id, name, skip) => invoke('sync_change', { id, name, skip }),
   syncRemove: (id) => invoke('sync_remove', { id }),
   syncSignOut: () => invoke('sync_sign_out'),
+  stepsView: () => invoke('steps_view'),
+  stepsRead: () => invoke('steps_read'),
+  stepsSaved: (written) => invoke('steps_saved', { written }),
   onSync: (fn) => listen<boolean>('sync', (e) => fn(e.payload)),
 };
 
@@ -159,6 +172,9 @@ function browser(): Backend {
     syncChange: only,
     syncRemove: only,
     syncSignOut: only,
+    stepsView: async () => ({ icloud: false, on: false, last: 0 }),
+    stepsRead: async () => null,
+    stepsSaved: only,
     onSync: async () => () => {},
   };
 }

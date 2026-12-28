@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { settings } from './core/settings';
 import { message, store, useStore } from './core/store';
+import { startSteps } from './core/steps';
 import { startSync, statusText, sync } from './core/sync';
 import { useUpdate } from './core/useUpdate';
 import { MODULES } from './modules';
@@ -17,7 +18,7 @@ export function App() {
   const updater = useUpdate();
 
   useEffect(() => {
-    Promise.all([store.load(), startSync()]).then(() => setReady(true), (e) => setProblem(message(e)));
+    Promise.all([store.load(), startSync()]).then(() => { setReady(true); startSteps().catch((e) => store.fail(message(e))); }, (e) => setProblem(message(e)));
   }, []);
 
   if (problem) {

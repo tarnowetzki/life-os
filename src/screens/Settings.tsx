@@ -7,6 +7,7 @@ import { sync } from '../core/sync';
 import type { Updater } from '../core/useUpdate';
 import { MODULES } from '../modules';
 import { Bar, Dialog, Panel, Switch } from '../ui/parts';
+import { StepsPanel } from './StepsPanel';
 import { SyncPanel } from './Sync';
 
 const REASONS: Record<string, string> = {
@@ -51,6 +52,7 @@ export function Settings({ updater }: { updater: Updater }) {
   return (
     <div className="columns">
       <SyncPanel refreshBackups={refresh} />
+      <StepsPanel />
 
       <Panel className="wide" title="Modules" side={`Switching one off hides it${sync.view.on ? ' on all your computers' : ''} and keeps its data`}>
         <div className="modules">
