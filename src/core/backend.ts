@@ -72,6 +72,8 @@ export const NOT_SYNCING: SyncView = {
 };
 export interface StepsView {
   on: boolean;
+  /** The codes were shown, so a first file may come in. */
+  started: boolean;
   last: number;
 }
 /** A square code for a phone camera: its width in blocks, and an SVG path. */
@@ -177,7 +179,7 @@ function browser(): Backend {
     syncChange: only,
     syncRemove: only,
     syncSignOut: only,
-    stepsView: async () => ({ on: false, last: 0 }),
+    stepsView: async () => ({ on: false, started: false, last: 0 }),
     stepsCodes: only,
     stepsRead: async () => null,
     stepsSaved: only,

@@ -29,6 +29,8 @@ struct Notes {
 #[derive(Serialize)]
 pub struct StepsView {
     on: bool,
+    /// The codes were shown, so a first file may come in.
+    started: bool,
     /// When the phone last sent something, in milliseconds since 1970. 0 is never.
     last: i64,
 }
@@ -67,7 +69,8 @@ fn code(text: &str) -> Result<Code, String> {
 #[tauri::command]
 pub fn steps_view(state: State<'_, App>) -> Result<StepsView, String> {
     let notes: Notes = with(&state.db, |d| d.note("steps"))?;
-    Ok(StepsView { on: notes.on && config(&state.db)?.on, last: notes.last })
+    let syncing = config(&state.db)?.on;
+    Ok(StepsView { on: notes.on && syncing, started: !notes.file.is_empty() && syncing, last: notes.last })
 }
 
 /// Makes the file when it is not there yet, and gives the codes for the phone.
@@ -108,10 +111,14 @@ pub async fn steps_read(state: State<'_, App>, live: State<'_, Live>) -> Result<
         with(&state.db, |d| d.set_note("steps", &Notes { last: notes.last, ..Notes::default() }))?;
         return Ok(None);
     };
+    let written = google.written(&file.id).await.map_err(say)?;
     if file.md5 == notes.md5 {
+        // The same numbers again, so there is nothing to save. The phone did send them, though.
+        if written != notes.last {
+            with(&state.db, |d| d.set_note("steps", &Notes { last: written, ..notes }))?;
+        }
         return Ok(None);
     }
-    let written = google.written(&file.id).await.map_err(say)?;
     let bytes = google.get(&file.id).await.map_err(say)?;
     if bytes.len() > TOO_BIG {
         return Err("The steps file in Google Drive is too big to be from the shortcut.".into());

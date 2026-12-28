@@ -54,7 +54,7 @@ export async function importSteps(): Promise<Imported> {
   return 'saved';
 }
 
-export const steps: { view: StepsView } = { view: { on: false, last: 0 } };
+export const steps: { view: StepsView } = { view: { on: false, started: false, last: 0 } };
 export async function refreshSteps() {
   steps.view = await backend.stepsView();
   store.touch();
@@ -65,10 +65,11 @@ export async function startSteps() {
   await refreshSteps();
   let busy = false;
   const look = async () => {
-    if (busy || !steps.view.on) return;
+    if (busy || !steps.view.started) return;
     busy = true;
     try {
-      if ((await importSteps()) === 'saved') await refreshSteps();
+      await importSteps();
+      await refreshSteps();
     } catch {
       // Probably no internet. The file stays, so the next look finds it.
     } finally {
@@ -76,6 +77,6 @@ export async function startSteps() {
     }
   };
   void look();
-  setInterval(look, 5 * 60_000);
+  setInterval(look, 60_000);
   window.addEventListener('focus', look);
 }

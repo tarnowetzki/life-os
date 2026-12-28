@@ -73,7 +73,10 @@ function Codes({ next, back }: { next: () => void; back: React.ReactNode }) {
   const show = async (which: 'key' | 'address') => {
     setProblem('');
     try {
-      if (!codes) setCodes(await backend.stepsCodes());
+      if (!codes) {
+        setCodes(await backend.stepsCodes());
+        await refreshSteps();
+      }
       setShown(which);
     } catch (e) {
       setProblem(message(e));
