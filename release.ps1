@@ -1,11 +1,13 @@
 # Builds a signed installer, plus the latest.json file the app reads to find updates.
 param(
     [string]$Notes = '',
-    [string]$Key = "$env:USERPROFILE\.lifeos-keys\lifeos-updates.key"
+    [string]$Key = "$env:USERPROFILE\.lifeos-keys\lifeos-updates.key",
+    [string]$Google = "$env:USERPROFILE\.lifeos-google\client.json"
 )
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 if (-not (Test-Path $Key)) { throw "The signing key was not found at $Key" }
+if (-not (Test-Path $Google)) { throw "The Google client was not found at $Google, so this version could not sync" }
 
 $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
 if (-not (Select-String -Path src-tauri\Cargo.toml -Pattern "^version = `"$version`"" -Quiet)) {
@@ -14,7 +16,10 @@ if (-not (Select-String -Path src-tauri\Cargo.toml -Pattern "^version = `"$versi
 
 $env:TAURI_SIGNING_PRIVATE_KEY = $Key
 $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ''
-Remove-Item Env:LIFEOS_RELEASES -ErrorAction SilentlyContinue
+Remove-Item Env:LIFEOS_RELEASES, Env:LIFEOS_GOOGLE -ErrorAction SilentlyContinue
+$client = (Get-Content $Google -Raw | ConvertFrom-Json).installed
+$env:LIFEOS_GOOGLE_ID = $client.client_id
+$env:LIFEOS_GOOGLE_SECRET = $client.client_secret
 # Keep the Windows user name of whoever builds this out of the published app.
 $env:RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE=~"
 npm run tauri build

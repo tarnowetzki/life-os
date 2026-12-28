@@ -399,3 +399,56 @@ impl Safe {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::{Db, Write};
+    use crate::sync::{edit, look, round, with, Shared};
+
+    /// Two devices through a real Google Drive, in a folder of their own that is deleted at the
+    /// end. Needs the build settings from the README, plus a sign-in in LIFEOS_TEST_SIGN_IN.
+    #[test]
+    #[ignore = "needs a Google account"]
+    fn two_devices_through_a_real_drive() {
+        assert!(folder_name() != "Life OS", "set LIFEOS_DRIVE_FOLDER to a test folder");
+        let google = Google::new(std::env::var("LIFEOS_TEST_SIGN_IN").unwrap()).unwrap();
+        let device = |name: &str| -> Shared {
+            let dir = std::env::temp_dir().join(format!("lifeos-drive-{}", uuid::Uuid::new_v4()));
+            std::fs::create_dir_all(&dir).unwrap();
+            let db = Mutex::new(Db::open(&dir));
+            edit(&db, |c| (c.on, c.name) = (true, name.into())).unwrap();
+            db
+        };
+        let save = |db: &Shared, id: &str, text: &str| {
+            let w = Write { module: "todo".into(), kind: "task".into(), id: id.into(), data: Some(json!({ "name": text })), schema: 1 };
+            with(db, |d| d.save(vec![w])).unwrap();
+        };
+        let all = |db: &Shared| with(db, |d| d.records()).unwrap();
+        let (a, b) = (device("Test A"), device("Test B"));
+        tauri::async_runtime::block_on(async {
+            assert_eq!(look(&google).await.unwrap(), None);
+            save(&a, "1", "Café, 30 % & \"quotes\" ✓");
+            round(&a, &google, "test").await.unwrap();
+            assert_eq!(look(&google).await.unwrap().unwrap().0, "Test A");
+            save(&b, "2", "From B");
+            assert!(round(&b, &google, "test").await.unwrap().changed);
+            assert!(round(&a, &google, "test").await.unwrap().changed);
+            save(&a, "1", "Changed"); // writes over a file that is already there
+            round(&a, &google, "test").await.unwrap();
+            round(&b, &google, "test").await.unwrap();
+            assert_eq!(all(&a), all(&b));
+            assert_eq!(all(&a).len(), 2);
+            assert_eq!(with(&a, |d| d.waiting()).unwrap(), 0);
+            assert!(!round(&a, &google, "test").await.unwrap().changed);
+            assert!(google.list().await.unwrap().len() == 4);
+            assert!(google.ahead.lock().unwrap().abs() < 60_000);
+            let folder = Google::folder(&google.everything().await.unwrap()).unwrap();
+            let gone = google.http.delete(google.api(&format!("/files/{folder}"), &[]));
+            google.send(gone).await.unwrap();
+            assert_eq!(look(&google).await.unwrap(), None);
+            let ended = Google::new("not-a-real-sign-in".into()).unwrap();
+            assert_eq!(ended.list().await.unwrap_err(), Trouble::SignIn);
+        });
+    }
+}

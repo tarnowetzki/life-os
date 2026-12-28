@@ -23,7 +23,8 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 ## How it is put together
 
-- `src-tauri/src/db.rs` stores everything in one SQLite file. Every edit is added to a log that is never changed, and the newest edit of each record wins. Syncing between devices will work by swapping log entries.
+- `src-tauri/src/db.rs` stores everything in one SQLite file. Every edit is added to a log that is never changed, and the newest edit of each record wins.
+- `src-tauri/src/sync.rs` swaps log entries between devices through a folder. The file format is described at the top. `google.rs` is that folder in Google Drive, and `live.rs` keeps it going while the app is open.
 - `src-tauri/src/updates.rs` handles updates and going back a version.
 - `src/core` holds what modules share: storage, settings, dates, ranks and the module contract.
 - `src/modules` has one folder per module. A module only reads and writes its own records, and plugs in through `src/modules/index.ts`.
@@ -37,6 +38,15 @@ Rank names live in `src/core/ranks.ts`.
 - Raise a module's `SCHEMA` when older versions could not read its new records. Older versions then ignore those records instead of guessing.
 - Raise `DB_VERSION` in `db.rs` when the tables change, and add a step to `migrate`.
 - XP is always worked out from history and never stored.
+
+## Syncing
+
+Syncing needs a Google client, which is not in this repository. Without one the app works, but can't sync.
+
+1. Make a "Desktop app" client at <https://console.cloud.google.com/auth/overview>, and enable the Google Drive API in the same project. With the "Personal" type, only the Google account that made it can sign in.
+2. Save the JSON file Google offers as `.lifeos-google\client.json` in your user folder. `release.ps1` builds it into the app.
+
+For other builds, set `LIFEOS_GOOGLE_ID` and `LIFEOS_GOOGLE_SECRET` while building. `LIFEOS_DRIVE_FOLDER` makes a running copy use another folder than "Life OS".
 
 ## Releasing
 
