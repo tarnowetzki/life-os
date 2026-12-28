@@ -1,4 +1,5 @@
 import type { LifeModule } from '../core/modules';
+import { diet } from './diet';
 import { discipline } from './discipline';
 import { gym } from './gym';
 import { sleep } from './sleep';
@@ -9,7 +10,7 @@ import { steps } from './steps';
 export const MODULES: LifeModule[] = [
   { id: 'discipline', name: 'Discipline', group: 'self', x: 402, y: 213, about: 'Daily habits and things to quit', built: discipline },
   { id: 'gym', name: 'Gym', group: 'body', x: 257, y: 489, about: 'Workouts, muscle recovery and strength rank', built: gym },
-  { id: 'diet', name: 'Diet', group: 'body', x: 262, y: 688, parent: 'sleep', about: 'Meals and your own daily targets' },
+  { id: 'diet', name: 'Diet', group: 'body', x: 262, y: 688, parent: 'sleep', about: 'Meals and your own daily targets', built: diet },
   { id: 'sleep', name: 'Sleep', group: 'body', x: 398, y: 605, about: 'Hours, quality and steady bedtimes', built: sleep },
   { id: 'stats', name: 'Body stats', group: 'body', x: 78, y: 451, parent: 'gym', about: 'Body weight over time', built: stats },
   { id: 'steps', name: 'Steps', group: 'body', x: 100, y: 592, parent: 'stats', about: 'Steps from your iPhone and a daily goal', built: steps },

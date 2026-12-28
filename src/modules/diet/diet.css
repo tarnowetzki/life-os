@@ -1,0 +1,63 @@
+.balance { display: flex; align-items: center; gap: 20px; }
+.balance svg { flex: none; }
+.balance text { text-anchor: middle; fill: var(--muted); font: 600 13px 'Manrope Variable', sans-serif; }
+.balance .balance-sum { fill: var(--text); font: 500 31px var(--display); }
+.balance .fill { transition: stroke-dasharray 0.9s cubic-bezier(0.2, 0.9, 0.2, 1); }
+.nutrient + .nutrient { margin-top: 11px; }
+.nutrient > div { display: flex; justify-content: space-between; font-size: 15px; }
+.nutrient small { display: inline; font-weight: 500; }
+.nutrient i { display: block; height: 7px; margin-top: 4px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.nutrient u { display: block; height: 100%; border-radius: 4px; transition: width 0.9s cubic-bezier(0.2, 0.9, 0.2, 1); }
+
+.diet-days { flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.diet-side { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.diet-side > .panel:last-child { flex: 1; }
+.diet-side .divided { margin-top: auto; }
+.food-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+.search-button { flex: 1 1 200px; min-height: 48px; padding: 0 20px; border: 1.5px solid #2d5058; border-radius: 24px; background: #0a1b20; color: var(--muted); text-align: left; }
+.search-button:hover { border-color: var(--accent); }
+.meals { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+.meal { padding: 14px 18px; gap: 2px; min-height: 200px; }
+.meal > header { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.meal > header h2 { flex: 1; font-size: 18px; }
+.meal .round, .foods .round { flex: none; width: 40px; height: 40px; padding: 0; color: var(--accent); }
+.food { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 4px 0; text-align: left; }
+.food + .food { border-top: 1px solid var(--track); }
+.food > button.grow { min-height: 44px; padding: 0; text-align: left; }
+.food b { display: block; line-height: 1.25; overflow-wrap: anywhere; }
+.food .kcal { font: 500 16px var(--display); color: var(--muted); }
+button.food:hover b, .food > button.grow:hover b { color: var(--accent); }
+.foods .round { background: var(--accent); color: var(--ink); }
+.foods .round:not(:disabled):hover { background: #a7f0e2; }
+.foods .round.done { background: var(--raised); color: var(--accent); }
+.foods h3 { margin: 0; font: 600 16px var(--display); }
+.foods > .make, .pick > .make { padding: 0; align-self: flex-start; }
+
+.pick, .add-form { display: flex; flex-direction: column; gap: 14px; }
+.food-search input { width: 100%; min-height: 52px; padding: 0 20px; border: 1.5px solid #2d5058; border-radius: 26px; background: #0a1b20; }
+.two { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.two button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 8px; border-radius: 26px; }
+.online { padding: 14px 0 6px; }
+.food + .online { border-top: 1px solid var(--track); }
+.credit { user-select: text; }
+.credit a { color: inherit; }
+.kcal-sum { text-align: center; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.three b { font: 500 23px var(--display); }
+.amount, .add-form .field { width: 100%; }
+.amount .num { width: 100%; }
+.add-form .save { min-height: 50px; }
+.add-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; }
+.grid-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.goal-line-text { display: flex; align-items: center; gap: 10px; }
+.goal-line-text .link { flex: none; }
+.target-band { fill: #ffbf96; opacity: 0.12; }
+.day-slot { cursor: pointer; }
+.adder .foods { max-height: 46vh; overflow-y: auto; padding-right: 6px; }
+.adder { display: flex; flex-direction: column; gap: 10px; }
+.dialog-body:has(.adder) { position: relative; gap: 10px; }
+.dialog-body:has(.adder) h2 { padding-right: 90px; }
+.adder-back { position: absolute; top: 12px; right: 14px; }
+.add-form > label:not(.photo) { font-size: 14px; font-weight: 400; color: var(--muted); }
+.add-form > label input { font-size: 17px; color: var(--text); }
+.day-pick { padding: 0; }

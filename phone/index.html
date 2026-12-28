@@ -2,8 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- The key to the Life OS folder is on this page, so it may only talk to Google and to itself. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob: mediastream:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' %GOOGLE%; base-uri 'none'; form-action 'none'" />
+    <!-- The key to the Life OS folder is on this page, so it may only talk to Google, to Open Food Facts for looking up food, and to itself. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob: mediastream:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' %GOOGLE% https://world.openfoodfacts.org https://search.openfoodfacts.org; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#061216" />
     <meta name="referrer" content="no-referrer" />

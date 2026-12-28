@@ -49,6 +49,11 @@ Syncing needs a Google client, which is not in this repository. Without one the 
 
 For other builds, set `LIFEOS_GOOGLE_ID` and `LIFEOS_GOOGLE_SECRET` while building. `LIFEOS_DRIVE_FOLDER` makes a running copy use another folder than "Life OS".
 
+## Food data
+
+Diet's plain foods are in `src/modules/diet/plain-foods.json`, made by `scripts/plain-foods.py` from the U.S. Department of Agriculture's [FoodData Central](https://fdc.nal.usda.gov), which is in the public domain. Change the everyday names in `scripts/everyday-foods.txt`.
+Packaged foods are looked up in [Open Food Facts](https://openfoodfacts.org), which is made available under the [Open Database License](https://opendatacommons.org/licenses/odbl). It allows 15 barcodes and 10 searches a minute, so the app only searches when asked to.
+
 ## Releasing
 
 Updates come from the public `life-os-downloads` repository, which holds installers only.

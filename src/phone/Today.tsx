@@ -56,7 +56,7 @@ function Ring({ nodes, items, rank, go }: Pick<Day, 'nodes' | 'items' | 'rank'> 
         const { x, y } = spot(i);
         const colour = GROUP_COLOUR[n.group];
         return (
-          <g key={n.id} {...((n.id === 'sleep' || n.id === 'gym') && { role: 'button', tabIndex: 0, 'aria-label': `Open ${n.name}`, onClick: () => go(n.id as Page), onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && go(n.id as Page) })}>
+          <g key={n.id} {...(['sleep', 'gym', 'diet'].includes(n.id) && { role: 'button', tabIndex: 0, 'aria-label': `Open ${n.name}`, onClick: () => go(n.id as Page), onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && go(n.id as Page) })}>
             <rect x={x - 46} y={y - 28} width="92" height="76" fill="transparent" />
             <path d={`M${C.x} ${C.y}L${x} ${y}`} stroke={colour} strokeWidth="1.5" opacity=".5" />
             <circle cx={x} cy={y} r="26" fill="#061216" />

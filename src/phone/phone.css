@@ -85,3 +85,17 @@ input, textarea { font-size: 16px; }
 .phone .save { min-height: 54px; }
 .facts > div { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
 .facts > div + div { border-top: 1px solid var(--track); }
+
+.phone .meal { min-height: 0; padding: 10px 16px; }
+.phone .meal > header { margin: 0; }
+.phone .food { min-height: 46px; }
+.phone .food b { font-size: 15px; }
+.phone .choices button { padding: 0 14px; font-size: 15px; }
+.phone .amount .num { height: 58px; }
+.phone .amount .num button { width: 60px; height: 54px; font-size: 24px; color: var(--accent); }
+.phone .amount .num input { font: 500 26px var(--display); }
+.phone .grid-two .amount .num button { width: 44px; }
+.phone .grid-two .amount .num input { font-size: 20px; }
+.phone .grid-two { grid-template-columns: 1fr 1fr; align-items: end; }
+.phone .kcal-sum { padding-top: 10px; }
+.phone .tabs button { padding: 0; font-size: 15px; }
