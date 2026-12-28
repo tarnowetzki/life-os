@@ -32,3 +32,10 @@ export const longDay = (day: Day): string =>
 export const shortDay = (day: Day): string =>
   toDate(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 export const monthName = (day: Day): string => toDate(day).toLocaleDateString('en-GB', { month: 'short' });
+
+/** A moment in words, from milliseconds since 1970. */
+export const when = (at: number): string => {
+  const d = new Date(at);
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return `${toDay(d) === today() ? 'today' : shortDay(toDay(d))}, ${time}`;
+};

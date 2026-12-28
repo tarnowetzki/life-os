@@ -1,7 +1,9 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Dialog } from '../../ui/parts';
+import { clean, Dialog } from '../../ui/parts';
 import { addExercise, exercises } from './data';
 import { BODY, cap, LABELS, MUSCLES, type Kind, type Label, type Muscle } from './logic';
+
+export { num, Segments, Stepper } from '../../ui/parts';
 
 export const KINDS: Record<Kind, { name: string; colour: string }> = {
   weights: { name: 'Weights', colour: '#1fa593' },
@@ -10,15 +12,6 @@ export const KINDS: Record<Kind, { name: string; colour: string }> = {
 };
 /** From nothing to a lot. */
 export const SHADES = ['#234249', '#2f6f6b', '#4bad9d', '#c9fff2'];
-
-/** A row of buttons where one is on. */
-export function Segments<T extends string | number>({ label, options, value, onPick }: { label: string; options: readonly { id: T; name: string }[]; value: T; onPick: (id: T) => void }) {
-  return (
-    <div className="seg" role="group" aria-label={label}>
-      {options.map((o) => <button type="button" key={o.id} className="pill" aria-pressed={o.id === value} onClick={() => onPick(o.id)}>{o.name}</button>)}
-    </div>
-  );
-}
 
 export const Trend = ({ label }: { label: Label }) => (
   <span className="trend"><i aria-hidden="true" style={{ color: LABELS[label].colour }}>{LABELS[label].mark}</i>{LABELS[label].name}</span>
@@ -44,26 +37,6 @@ export function Body({ label, colour, height = 290, over, onOver }: { label: str
     );
   };
   return <div className="body-map">{side('front')}{side('back')}</div>;
-}
-
-/** Turns what was typed into a number the app can read, with either kind of decimal mark. */
-const clean = (text: string, whole?: boolean) => (whole ? text.replace(/\D/g, '').slice(0, 3) : text.replace(',', '.').replace(/[^0-9.]/g, '').slice(0, 6));
-export const num = (text: string) => parseFloat(text) || 0;
-
-export function Stepper({ id, label, value, step, whole, disabled, onChange, onEnter }: { id?: string; label: string; value: string; step: number; whole?: boolean; disabled?: boolean; onChange: (v: string) => void; onEnter?: () => void }) {
-  const by = (n: number) => onChange(String(Math.round(Math.max(0, num(value) + n) * 100) / 100));
-  return (
-    <div className="num">
-      <button type="button" aria-label={`Less, ${label}`} disabled={disabled} onClick={() => by(-step)}>−</button>
-      <input
-        id={id} aria-label={label} inputMode="decimal" value={value} disabled={disabled}
-        onChange={(e) => onChange(clean(e.target.value, whole))}
-        onFocus={(e) => e.target.select()}
-        onKeyDown={(e) => { if (e.key === 'Enter' && onEnter) { e.preventDefault(); onEnter(); } }}
-      />
-      <button type="button" aria-label={`More, ${label}`} disabled={disabled} onClick={() => by(step)}>+</button>
-    </div>
-  );
 }
 
 /** A box that saves when you leave it or press Enter, so half-typed text is never stored. */

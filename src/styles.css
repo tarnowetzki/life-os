@@ -133,6 +133,34 @@ g.later { opacity: 0.4; }
 .hit { animation: hit 1.1s 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes hit { 30% { transform: scale(1.4); box-shadow: 0 0 0 14px rgba(255, 255, 255, 0.14), 0 0 46px 8px var(--accent); } }
 
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 26px; background: rgba(16, 38, 44, 0.9); }
+.panel .seg { background: #0a1b20; }
+.pill { min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 600; color: var(--muted); transition: background 0.2s, color 0.2s; }
+.pill:hover { background: #163138; color: #fff; }
+.pill[aria-pressed='true'] { background: var(--accent); color: var(--ink); }
+.num { display: flex; align-items: center; height: 48px; border: 1.5px solid #2d5058; border-radius: 8px; background: #0a1b20; }
+.num:focus-within { border-color: var(--accent); }
+.num button { flex: none; width: 38px; height: 44px; font-size: 20px; color: var(--muted); }
+.num button:not(:disabled):hover { color: #fff; }
+.num input { flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; outline: 0; text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.sums { display: flex; flex-wrap: wrap; gap: 10px 44px; align-items: flex-end; }
+.sums .big, .big.weight { font-size: 56px; }
+.big.weight small { display: inline; font-size: 26px; color: inherit; }
+.sums small { margin-top: 4px; }
+.sum { font: 400 26px/1 var(--display); }
+.step-bar { fill: #2f6d68; }
+.step-bar.bright { fill: var(--accent); }
+.step-bar.now { stroke: #fff; stroke-width: 1.5; }
+.goal-line { stroke: #ffbf96; stroke-width: 1.5; stroke-dasharray: 5 6; pointer-events: none; }
+.line-chart .goal-text { fill: #ffbf96; }
+.weighed { fill: #b3adff; opacity: 0.6; }
+.field-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; }
+.field-line .num { width: 180px; }
+form.divided { gap: 10px; }
+form.panel-foot { flex-direction: row; }
+form.panel-foot > p { width: 100%; }
+.columns > .full { flex: 1 1 100%; }
 .grid-chart { display: grid; gap: 5px; }
 .grid-col { display: grid; grid-template-rows: 18px repeat(7, 26px); gap: 5px; font-size: 13px; line-height: 18px; color: var(--muted); align-items: center; min-width: 0; white-space: nowrap; }
 .cell { height: 100%; width: 100%; padding: 0; border-radius: 4px; transition: transform 0.2s; }

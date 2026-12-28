@@ -66,6 +66,14 @@ fn code(text: &str) -> Result<Code, String> {
     Ok(Code { size, path })
 }
 
+/// The ready-made shortcut, which holds no key. `shortcut/build.py` makes it.
+const SHORTCUT: &str = "https://github.com/tarnowetzki/life-os-downloads/releases/latest/download/Life-OS-steps.shortcut";
+
+#[tauri::command]
+pub fn steps_shortcut() -> Result<Code, String> {
+    code(SHORTCUT)
+}
+
 #[tauri::command]
 pub fn steps_view(state: State<'_, App>) -> Result<StepsView, String> {
     let notes: Notes = with(&state.db, |d| d.note("steps"))?;

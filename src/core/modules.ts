@@ -36,6 +36,8 @@ export interface Built {
   Screen: ComponentType;
   today: (day: Day) => TodayItem[];
   xp: (day: Day) => number;
+  /** How full its circle is today, from 0 to 100. Without this, the circle shows the way to the next level. */
+  ring?: (day: Day) => number | null;
 }
 
 export interface LifeModule {

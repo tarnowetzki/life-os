@@ -1,8 +1,45 @@
-import { backend, type StepsView } from './backend';
-import { daySteps, writeSteps, type Steps } from './body';
-import { addDays, toDay, type Day } from './dates';
+import { backend, type StepsView, type Write } from './backend';
+import { addDays, shortDay, toDay, today, type Day } from './dates';
+import type { Describe } from './modules';
 import { settings } from './settings';
 import { store } from './store';
+
+const MODULE = 'steps';
+export const SCHEMA = 1;
+
+/** Steps and energy from moving, one record a day. They come from the iPhone. */
+export interface Steps {
+  steps: number;
+  kcal: number;
+}
+export type StepDay = Steps & { day: Day };
+export const allSteps = () => store.list<StepDay>(MODULE, 'steps', SCHEMA);
+export const daySteps = (day: Day) => allSteps().find((s) => s.day === day);
+export const writeSteps = (day: Day, s: Steps): Write => ({ module: MODULE, kind: 'steps', id: day, data: { day, ...s }, schema: SCHEMA });
+
+/** The step goal from a day on. Earlier days keep the goal they had. */
+export interface Goal {
+  day: Day;
+  steps: number;
+}
+export const goals = () => store.list<Goal>(MODULE, 'goal', SCHEMA);
+export const saveGoal = (steps: number, day: Day = today()) =>
+  store.save([{ module: MODULE, kind: 'goal', id: day, data: { day, steps }, schema: SCHEMA }]);
+
+export const describeSteps: Describe = (kind, _, data) => {
+  if (kind === 'goal') {
+    const g = data as Goal;
+    return { what: `Step goal from ${shortDay(g.day)}`, facts: [`${g.steps.toLocaleString('en-GB')} steps a day`] };
+  }
+  const s = data as StepDay;
+  return { what: `Steps, ${shortDay(s.day)}`, facts: [`${s.steps.toLocaleString('en-GB')} steps`, `${s.kcal} kcal`] };
+};
+
+/** Version 0.5.0 saved steps under Body stats. This copies them over once. */
+async function bringOver() {
+  const old = store.list<StepDay>('stats', 'steps', 1).filter((s) => !daySteps(s.day));
+  if (old.length) await store.save(old.map((s) => writeSteps(s.day, { steps: s.steps, kcal: s.kcal })));
+}
 
 /** Shortcuts writes numbers the way the phone does, so "8412", "8.412" and "310,5" can all turn up. */
 function toNumber(text: string, whole: boolean): number {
@@ -35,7 +72,7 @@ export type Imported = 'none' | 'saved' | 'unclear';
 
 /** Saves the days in the phone's file, and only then notes that it was read. */
 export async function importSteps(): Promise<Imported> {
-  if (!settings.kept('stats')) return 'none';
+  if (!settings.moduleOn(MODULE)) return 'none';
   const file = await backend.stepsRead();
   if (!file) return 'none';
   const { days, clean } = parseSteps(file.text, toDay(new Date(file.written)));
@@ -65,9 +102,11 @@ export async function startSteps() {
   await refreshSteps();
   let busy = false;
   const look = async () => {
-    if (busy || !steps.view.started) return;
+    if (busy) return;
     busy = true;
     try {
+      if (settings.moduleOn(MODULE)) await bringOver();
+      if (!steps.view.started) return;
       await importSteps();
       await refreshSteps();
     } catch {

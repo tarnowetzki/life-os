@@ -26,6 +26,8 @@ export interface Node extends LifeModule {
   level: number;
   percent: number;
   toNext: number;
+  /** Fills the circle with something else than the way to the next level. */
+  ring: number | null;
 }
 
 /** The skill map: today's ring in the middle, with every switched-on module in orbit around it. */
@@ -116,7 +118,7 @@ export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick }:
               <span
                 key={hit ? pulse!.n : 0}
                 className={`ring ${hit ? 'hit' : ''}`}
-                style={{ background: `conic-gradient(${colour} ${n.built ? n.percent : 0}%, #1f3c43 0)`, boxShadow: picked === n.id ? `0 0 0 4px #061216, 0 0 0 6px ${colour}` : undefined }}
+                style={{ background: `conic-gradient(${colour} ${n.built ? n.ring ?? n.percent : 0}%, #1f3c43 0)`, boxShadow: picked === n.id ? `0 0 0 4px #061216, 0 0 0 6px ${colour}` : undefined }}
               >
                 <span>{n.built ? n.level : <Lock />}</span>
               </span>

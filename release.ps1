@@ -30,6 +30,8 @@ $out = "release\v$version"
 New-Item -ItemType Directory -Force $out | Out-Null
 $name = "LifeOS-$version-setup.exe"
 Copy-Item $built "$out\$name" -Force
+# The app sends iPhones to the newest release for this file, so every release needs it.
+Copy-Item shortcut\Life-OS-steps.shortcut $out -Force
 $json = @{
     version   = $version
     notes     = $Notes

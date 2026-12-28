@@ -18,7 +18,7 @@ export function Today({ go }: { go: (page: string) => void }) {
   const [picked, setPicked] = useState('discipline');
   const { nodes, items, rank, openTasks } = useMemo(() => {
     const on = MODULES.filter((m) => settings.moduleOn(m.id));
-    const nodes = on.map((m) => ({ ...m, ...levelFor(m.built?.xp(now) ?? 0) }));
+    const nodes = on.map((m) => ({ ...m, ...levelFor(m.built?.xp(now) ?? 0), ring: m.built?.ring?.(now) ?? null }));
     const items = on.flatMap((m) => (m.built?.today(now) ?? []).map((i) => ({ ...i, module: m.id, colour: GROUP_COLOUR[m.group] })));
     // Switching a module off hides it, but never takes away XP already earned.
     const rank = rankFor(MODULES.reduce((sum, m) => sum + (m.built?.xp(now) ?? 0), taskXp(tasks(), now)));

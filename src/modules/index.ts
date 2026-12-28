@@ -1,6 +1,8 @@
 import type { LifeModule } from '../core/modules';
 import { discipline } from './discipline';
 import { gym } from './gym';
+import { stats } from './stats';
+import { steps } from './steps';
 
 /** To add a module: make a folder next to discipline and plug it in with `built` here. */
 export const MODULES: LifeModule[] = [
@@ -8,7 +10,8 @@ export const MODULES: LifeModule[] = [
   { id: 'gym', name: 'Gym', group: 'body', x: 257, y: 489, about: 'Workouts, muscle recovery and strength rank', built: gym },
   { id: 'diet', name: 'Diet', group: 'body', x: 262, y: 688, parent: 'sleep', about: 'Meals and your own daily targets' },
   { id: 'sleep', name: 'Sleep', group: 'body', x: 398, y: 605, about: 'Hours, quality and steady bedtimes' },
-  { id: 'stats', name: 'Body stats', group: 'body', x: 78, y: 451, parent: 'gym', about: 'Weight, measurements and steps' },
+  { id: 'stats', name: 'Body stats', group: 'body', x: 78, y: 451, parent: 'gym', about: 'Body weight over time', built: stats },
+  { id: 'steps', name: 'Steps', group: 'body', x: 100, y: 592, parent: 'stats', about: 'Steps from your iPhone and a daily goal', built: steps },
   { id: 'reading', name: 'Reading', group: 'mind', x: 598, y: 213, about: 'Books, pages, minutes and audiobooks' },
   { id: 'learning', name: 'Learning', group: 'mind', x: 741, y: 327, about: 'Courses and skills' },
   { id: 'mood', name: 'Mood and energy', group: 'self', x: 259, y: 327, about: 'Mood, energy and stress' },

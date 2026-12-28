@@ -109,6 +109,8 @@ export interface Backend {
   syncRemove(id: string): Promise<void>;
   syncSignOut(): Promise<void>;
   stepsView(): Promise<StepsView>;
+  /** Where a phone finds the ready-made shortcut. */
+  stepsShortcut(): Promise<Code>;
   /** The key is as good as a password for Life OS's files, so only show it when asked. */
   stepsCodes(): Promise<{ key: Code; address: Code }>;
   stepsRead(): Promise<{ text: string; written: number; md5: string } | null>;
@@ -139,6 +141,7 @@ const app: Backend = {
   syncSignOut: () => invoke('sync_sign_out'),
   stepsView: () => invoke('steps_view'),
   stepsRead: () => invoke('steps_read'),
+  stepsShortcut: () => invoke('steps_shortcut'),
   stepsCodes: () => invoke('steps_codes'),
   stepsSaved: (md5, written) => invoke('steps_saved', { md5, written }),
   onSync: (fn) => listen<boolean>('sync', (e) => fn(e.payload)),
@@ -180,6 +183,7 @@ function browser(): Backend {
     syncRemove: only,
     syncSignOut: only,
     stepsView: async () => ({ on: false, started: false, last: 0 }),
+    stepsShortcut: only,
     stepsCodes: only,
     stepsRead: async () => null,
     stepsSaved: only,

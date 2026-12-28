@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { backend, type Clash, type Found, type SyncDevice, type Version } from '../core/backend';
-import { describeBody, SCHEMA as BODY_SCHEMA } from '../core/body';
+import { when } from '../core/dates';
 import type { Described } from '../core/modules';
 import { message, store } from '../core/store';
 import { statusText, sync } from '../core/sync';
@@ -8,10 +8,6 @@ import { MODULES } from '../modules';
 import { describe as describeTodo, SCHEMA as TODO_SCHEMA } from '../todo/data';
 import { Dialog, Panel } from '../ui/parts';
 
-const time = (at: number) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-const isToday = (at: number) => new Date(at).toDateString() === new Date().toDateString();
-export const when = (at: number) =>
-  isToday(at) ? `today, ${time(at)}` : `${new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${time(at)}`;
 function ago(at: number): string {
   const minutes = Math.round((Date.now() - at) / 60_000);
   if (minutes < 1) return 'just now';
@@ -20,7 +16,7 @@ function ago(at: number): string {
 }
 
 /** The newest format this version of the app can read, per module. */
-const KNOWN = { todo: TODO_SCHEMA, ...Object.fromEntries(MODULES.map((m) => [m.id, m.built?.schema ?? 0])), stats: BODY_SCHEMA };
+const KNOWN = { todo: TODO_SCHEMA, ...Object.fromEntries(MODULES.map((m) => [m.id, m.built?.schema ?? 0])) };
 
 export function StatusLight() {
   const text = statusText(sync.view);
@@ -301,7 +297,7 @@ export function differences(now: Described | null, other: Described | null): { n
 function Older({ clashes, names, close }: { clashes: Clash[]; names: Record<string, string>; close: () => void }) {
   const describe = (c: Clash, v: Version): Described | null => {
     if (!v.data) return null;
-    const how = c.module === 'todo' ? describeTodo : c.module === 'stats' ? describeBody : MODULES.find((m) => m.id === c.module)?.built?.describe;
+    const how = c.module === 'todo' ? describeTodo : MODULES.find((m) => m.id === c.module)?.built?.describe;
     return how ? how(c.kind, c.record, v.data) : null;
   };
   const from = (v: Version) => `${names[v.device] ?? 'Another computer'}, ${when(v.at)}`;
