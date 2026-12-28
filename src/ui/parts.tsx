@@ -60,14 +60,14 @@ export function RankBadge({ metal, size }: { metal: (typeof RANKS)[number]; size
   );
 }
 
-export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Dialog({ title, big, onClose, children }: { title: string; big?: boolean; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
     if (!d.open) d.showModal();
   }, []);
   return (
-    <dialog ref={ref} aria-label={title} onClose={onClose} onMouseDown={(e) => e.target === ref.current && onClose()}>
+    <dialog ref={ref} className={big ? 'big-dialog' : undefined} aria-label={title} onClose={onClose} onMouseDown={(e) => e.target === ref.current && onClose()}>
       <div className="dialog-body">
         <h2>{title}</h2>
         {children}

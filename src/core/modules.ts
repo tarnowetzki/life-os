@@ -20,8 +20,19 @@ export interface TodayItem {
   toggle?: () => void;
 }
 
+/** A saved entry in words, to compare two versions of it. */
+export interface Described {
+  what: string;
+  /** Short facts. Only the ones that differ between two versions are shown. */
+  facts: string[];
+}
+export type Describe = (kind: string, id: string, data: unknown) => Described;
+
 /** What a module plugs into the app. A module only ever reads and writes its own records. */
 export interface Built {
+  /** The newest record format it can read. */
+  schema: number;
+  describe: Describe;
   Screen: ComponentType;
   today: (day: Day) => TodayItem[];
   xp: (day: Day) => number;

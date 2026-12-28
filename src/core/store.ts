@@ -10,6 +10,7 @@ class Store {
   private listeners = new Set<() => void>();
   private queue: Promise<void> = Promise.resolve();
   private lists = new Map<string, unknown[]>();
+  private edits = 0;
   version = 0;
   error: string | null = null;
 
@@ -32,6 +33,28 @@ class Store {
     this.changed();
   }
 
+  /** Shows what syncing brought in. */
+  reload(): Promise<void> {
+    // Wait for our own writes, or an edit on its way to the disk would seem to be undone.
+    this.queue = this.queue.then(async () => {
+      const edits = this.edits;
+      const all = await backend.load().catch(() => null);
+      if (!all) return;
+      if (edits !== this.edits) return void this.reload();
+      this.records = new Map(all.map((r) => [this.key(r.module, r.kind, r.id), r]));
+      this.changed();
+    });
+    return this.queue;
+  }
+
+  /** Something the screens show has changed, though no record did. */
+  touch = () => this.changed();
+
+  /** Whether a newer version of the app wrote records that this one can't show. */
+  hasNewer(known: Record<string, number>): boolean {
+    return [...this.records.values()].some((r) => r.schema > (known[r.module] ?? (r.module === 'core' ? 1 : 0)));
+  }
+
   /** Records written by a newer version of a module are left alone, not guessed at. */
   list<T>(module: string, kind: string, schema: number): (T & { id: string })[] {
     const k = `${module}/${kind}/${schema}`;
@@ -50,6 +73,7 @@ class Store {
   }
 
   save(writes: Write[]): Promise<void> {
+    this.edits++;
     for (const w of writes) {
       const k = this.key(w.module, w.kind, w.id);
       if (w.data === null) this.records.delete(k);

@@ -9,7 +9,7 @@ import {
 
 const MODULE = 'gym';
 /** Raise this when the shape of these records changes in a way older versions can't read. */
-const SCHEMA = 1;
+export const SCHEMA = 1;
 
 const record = (kind: string, { id, ...data }: { id: string }): Write => ({ module: MODULE, kind, id, data, schema: SCHEMA });
 const remove = (kind: string, id: string): Write => ({ module: MODULE, kind, id, data: null, schema: SCHEMA });

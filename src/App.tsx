@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { settings } from './core/settings';
 import { message, store, useStore } from './core/store';
+import { startSync, statusText, sync } from './core/sync';
 import { useUpdate } from './core/useUpdate';
 import { MODULES } from './modules';
 import { Settings } from './screens/Settings';
+import { StatusLight } from './screens/Sync';
 import { Today } from './screens/Today';
 import { Screen as Todo } from './todo/Screen';
 
@@ -15,7 +17,7 @@ export function App() {
   const updater = useUpdate();
 
   useEffect(() => {
-    store.load().then(() => setReady(true), (e) => setProblem(message(e)));
+    Promise.all([store.load(), startSync()]).then(() => setReady(true), (e) => setProblem(message(e)));
   }, []);
 
   if (problem) {
@@ -45,6 +47,9 @@ export function App() {
         <span className="grow" />
         {updater.state.step === 'available' && page !== 'settings' && (
           <button className="link" onClick={() => setPage('settings')}>Version {updater.state.info.version} is ready</button>
+        )}
+        {sync.view.on && (
+          <button className="sync-tab" onClick={() => setPage('settings')}><StatusLight />{statusText(sync.view)}</button>
         )}
         {tab('settings', 'Settings')}
       </nav>

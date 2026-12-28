@@ -3,9 +3,11 @@ import { backend, type BackupInfo, type VersionInfo } from '../core/backend';
 import { GROUP_COLOUR } from '../core/modules';
 import { settings } from '../core/settings';
 import { message, store, useStore } from '../core/store';
+import { sync } from '../core/sync';
 import type { Updater } from '../core/useUpdate';
 import { MODULES } from '../modules';
 import { Bar, Dialog, Panel, Switch } from '../ui/parts';
+import { SyncPanel } from './Sync';
 
 const REASONS: Record<string, string> = {
   manual: 'Made by you',
@@ -14,6 +16,7 @@ const REASONS: Record<string, string> = {
   'before-restore': 'Before restoring',
   'before-upgrade': 'Before a data upgrade',
   'before-going-back': 'Before going back a version',
+  'before-sync': 'Before syncing',
 };
 const when = (taken: string) =>
   new Date(taken).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -47,13 +50,15 @@ export function Settings({ updater }: { updater: Updater }) {
 
   return (
     <div className="columns">
-      <Panel className="wide" title="Modules" side="Switching one off hides it and keeps its data">
+      <SyncPanel refreshBackups={refresh} />
+
+      <Panel className="wide" title="Modules" side={`Switching one off hides it${sync.view.on ? ' on all your computers' : ''} and keeps its data`}>
         <div className="modules">
           {MODULES.map((m) => (
             <div className="module" key={m.id}>
               <i style={{ background: GROUP_COLOUR[m.group] }} />
-              <div className="grow"><b>{m.name}</b><small>{m.about}{m.built ? '' : '. Arrives later'}</small></div>
-              <Switch on={settings.moduleOn(m.id)} label={m.name} onChange={(on) => void settings.setModule(m.id, on)} />
+              <div className="grow"><b>{m.name}</b><small>{settings.kept(m.id) ? `${m.about}${m.built ? '' : '. Arrives later'}` : 'Not kept on this computer. Change that under Sync, Manage.'}</small></div>
+              {settings.kept(m.id) && <Switch on={settings.moduleOn(m.id)} label={m.name} onChange={(on) => void settings.setModule(m.id, on)} />}
             </div>
           ))}
         </div>
@@ -92,7 +97,7 @@ export function Settings({ updater }: { updater: Updater }) {
               <span className="grow"><b>{when(b.taken)}</b><small>{REASONS[b.reason] ?? b.reason}, {size(b.bytes)}</small></span>
               <button className="link" onClick={() => setAsk({
                 title: 'Restore this backup?',
-                text: `Your data goes back to how it was on ${when(b.taken)}. What you have now is backed up first, so you can undo this.`,
+                text: `${sync.view.on ? 'All your computers go back to how things were' : 'Your data goes back to how it was'} on ${when(b.taken)}. What you have now is backed up first, so you can undo this.`,
                 yes: 'Restore',
                 go: () => void attempt(async () => { await backend.restoreBackup(b.name); await store.load(); }, 'Your backup has been restored.'),
               })}>Restore</button>
@@ -111,7 +116,7 @@ export function Settings({ updater }: { updater: Updater }) {
           <div className="grow"><b>Motion and glow</b><small>Switch off for a calmer screen</small></div>
           <Switch on={settings.effects()} label="Motion and glow" onChange={(on) => void settings.setEffects(on)} />
         </div>
-        <p className="muted small">Everything you enter stays on this laptop. Life OS only goes online to look for updates.</p>
+        <p className="muted small">{sync.view.on ? 'Life OS goes online to sync with your Google Drive and to look for updates.' : 'Everything you enter stays on this laptop. Life OS only goes online to look for updates.'}</p>
       </Panel>
 
       {ask && (

@@ -1,11 +1,12 @@
 import type { Write } from '../core/backend';
-import { today, type Day } from '../core/dates';
+import { shortDay, today, type Day } from '../core/dates';
+import type { Describe } from '../core/modules';
 import { newId, store } from '../core/store';
 import { nextRound, type Task, type TaskList } from './logic';
 
 const MODULE = 'todo';
 /** Raise this when the shape of these records changes in a way older versions can't read. */
-const SCHEMA = 1;
+export const SCHEMA = 1;
 
 const record = (kind: string, { id, ...data }: { id: string }): Write => ({ module: MODULE, kind, id, data, schema: SCHEMA });
 const remove = (kind: string, id: string): Write => ({ module: MODULE, kind, id, data: null, schema: SCHEMA });
@@ -96,3 +97,24 @@ export const deleteList = (l: List, to: string) =>
     record('list', { id: l.id, name: l.name, order: l.order, gone: true } as SavedList),
     ...tasks().filter((t) => t.list === l.id).map((t) => record('task', { ...t, list: to } as Task)),
   ]);
+
+export const describe: Describe = (kind, _, data) => {
+  if (kind === 'list') {
+    const l = data as SavedList;
+    return { what: `List: ${l.name}`, facts: [l.gone ? 'Deleted' : l.name] };
+  }
+  const t = data as Task;
+  return {
+    what: `To do: ${t.name}`,
+    facts: [
+      t.name,
+      t.done ? `Finished ${shortDay(t.done)}` : 'Not finished',
+      t.due ? `Due ${shortDay(t.due)}` : 'No date',
+      `In ${lists().find((l) => l.id === t.list)?.name ?? 'a deleted list'}`,
+      ...(t.high ? ['High priority'] : []),
+      ...(t.repeat ? [`Every ${t.repeat.every}`] : []),
+      ...(t.steps ?? []).map((s) => `${s.name}: ${s.done ? 'done' : 'not done'}`),
+      ...(t.notes ? [t.notes] : []),
+    ],
+  };
+};

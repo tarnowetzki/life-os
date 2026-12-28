@@ -5,7 +5,7 @@ import { doneDays, scheduleOn, type Check, type Habit, type Quit, type Schedule,
 
 const MODULE = 'discipline';
 /** Raise this when the shape of these records changes in a way older versions can't read. */
-const SCHEMA = 1;
+export const SCHEMA = 1;
 
 const record = (kind: string, id: string, data: unknown): Write => ({ module: MODULE, kind, id, data, schema: SCHEMA });
 const list = <T>(kind: string) => store.list<T>(MODULE, kind, SCHEMA);
