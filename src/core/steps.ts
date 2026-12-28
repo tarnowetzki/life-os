@@ -33,7 +33,7 @@ export function parseSteps(text: string, written: Day): { days: Map<Day, Partial
 
 export type Imported = 'none' | 'saved' | 'unclear';
 
-/** Saves the days in the phone's file, and only then has the file deleted. */
+/** Saves the days in the phone's file, and only then notes that it was read. */
 export async function importSteps(): Promise<Imported> {
   if (!settings.kept('stats')) return 'none';
   const file = await backend.stepsRead();
@@ -50,11 +50,11 @@ export async function importSteps(): Promise<Imported> {
     await store.reload();
   }
   if (!days.size || !clean) return 'unclear';
-  await backend.stepsSaved(file.written);
+  await backend.stepsSaved(file.md5, file.written);
   return 'saved';
 }
 
-export const steps: { view: StepsView } = { view: { icloud: false, on: false, last: 0 } };
+export const steps: { view: StepsView } = { view: { on: false, last: 0 } };
 export async function refreshSteps() {
   steps.view = await backend.stepsView();
   store.touch();
@@ -70,7 +70,7 @@ export async function startSteps() {
     try {
       if ((await importSteps()) === 'saved') await refreshSteps();
     } catch {
-      // iCloud may be offline or still starting. The file stays, so the next look finds it.
+      // Probably no internet. The file stays, so the next look finds it.
     } finally {
       busy = false;
     }

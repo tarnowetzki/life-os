@@ -71,10 +71,13 @@ export const NOT_SYNCING: SyncView = {
   available: true, on: false, status: 'synced', problem: '', waiting: 0, last: 0, account: '', names: {}, devices: [], skip: [], older: [], newer: false, clock: null, gone: false,
 };
 export interface StepsView {
-  /** iCloud Drive was found on this computer. */
-  icloud: boolean;
   on: boolean;
   last: number;
+}
+/** A square code for a phone camera: its width in blocks, and an SVG path. */
+export interface Code {
+  size: number;
+  path: string;
 }
 export interface Found {
   before: [name: string, synced: number] | null;
@@ -104,9 +107,10 @@ export interface Backend {
   syncRemove(id: string): Promise<void>;
   syncSignOut(): Promise<void>;
   stepsView(): Promise<StepsView>;
-  stepsRead(): Promise<{ text: string; written: number } | null>;
-  /** The days in the file are saved, so it can be deleted. */
-  stepsSaved(written: number): Promise<void>;
+  /** The key is as good as a password for Life OS's files, so only show it when asked. */
+  stepsCodes(): Promise<{ key: Code; address: Code }>;
+  stepsRead(): Promise<{ text: string; written: number; md5: string } | null>;
+  stepsSaved(md5: string, written: number): Promise<void>;
   /** `changed` means that entries may have changed too, not just the status. */
   onSync(fn: (changed: boolean) => void): Promise<() => void>;
 }
@@ -133,7 +137,8 @@ const app: Backend = {
   syncSignOut: () => invoke('sync_sign_out'),
   stepsView: () => invoke('steps_view'),
   stepsRead: () => invoke('steps_read'),
-  stepsSaved: (written) => invoke('steps_saved', { written }),
+  stepsCodes: () => invoke('steps_codes'),
+  stepsSaved: (md5, written) => invoke('steps_saved', { md5, written }),
   onSync: (fn) => listen<boolean>('sync', (e) => fn(e.payload)),
 };
 
@@ -172,7 +177,8 @@ function browser(): Backend {
     syncChange: only,
     syncRemove: only,
     syncSignOut: only,
-    stepsView: async () => ({ icloud: false, on: false, last: 0 }),
+    stepsView: async () => ({ on: false, last: 0 }),
+    stepsCodes: only,
     stepsRead: async () => null,
     stepsSaved: only,
     onSync: async () => () => {},

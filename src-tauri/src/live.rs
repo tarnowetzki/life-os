@@ -81,7 +81,7 @@ impl Live {
         self.now.notify_one();
     }
 
-    fn google(&self) -> sync::Result<Arc<Google>> {
+    pub fn google(&self) -> sync::Result<Arc<Google>> {
         let mut held = self.google.lock().unwrap();
         if let Some(g) = held.as_ref() {
             return Ok(g.clone());
@@ -306,7 +306,7 @@ pub struct Found {
     done: bool,
 }
 
-fn say(t: Trouble) -> String {
+pub fn say(t: Trouble) -> String {
     match t {
         Trouble::Offline => "There is no connection to Google. Check your internet and try again.".into(),
         Trouble::SignIn => "Google did not accept the sign-in. Try again.".into(),

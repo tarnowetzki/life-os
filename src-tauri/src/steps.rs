@@ -1,17 +1,19 @@
-//! The small file an iPhone shortcut leaves in iCloud Drive, with steps per day.
+//! Steps per day from an iPhone, through one small file in the "Life OS" folder in Google Drive.
 //!
-//! Only the computer where this was set up reads it. The window saves the days as entries, and
-//! only then is the file deleted.
+//! Life OS makes the file, and a shortcut on the phone writes over it. For that the phone needs
+//! the sign-in key, which it gets by scanning a code. The key is never logged or saved elsewhere.
+//! Only the computer where this was set up reads the file, and the others get the days by syncing.
 
-use crate::{lock, App};
+use crate::live::{say, Live};
+use crate::sync::{config, with, Remote};
+use crate::App;
+use qrcodegen::{QrCode, QrCodeEcc};
 use serde::{Deserialize, Serialize};
-use std::path::{Path, PathBuf};
-use std::time::UNIX_EPOCH;
 use tauri::State;
 
-const NAME: &str = "lifeos-steps.txt";
-/// The shortcut writes less than 1 KB, so anything big is not its file.
-const TOO_BIG: u64 = 100_000;
+const NAME: &str = "steps.txt";
+/// The shortcut writes less than 1 KB, so anything big is not from it.
+const TOO_BIG: usize = 100_000;
 
 /// Kept on this device only.
 #[derive(Default, Serialize, Deserialize)]
@@ -19,14 +21,15 @@ const TOO_BIG: u64 = 100_000;
 struct Notes {
     on: bool,
     last: i64,
+    /// The file in Google Drive, and what was in it when it was last read.
+    file: String,
+    md5: String,
 }
 
 #[derive(Serialize)]
 pub struct StepsView {
-    /// iCloud Drive was found on this computer.
-    icloud: bool,
     on: bool,
-    /// When the last file came in, in milliseconds since 1970. 0 is never.
+    /// When the phone last sent something, in milliseconds since 1970. 0 is never.
     last: i64,
 }
 
@@ -34,69 +37,96 @@ pub struct StepsView {
 pub struct StepsFile {
     text: String,
     written: i64,
+    md5: String,
 }
 
-/// Test copies use a folder of their own.
-fn icloud() -> Option<PathBuf> {
-    if let Some(dir) = std::env::var_os("LIFEOS_ICLOUD") {
-        return Some(PathBuf::from(dir)).filter(|d| d.is_dir());
-    }
-    let home = PathBuf::from(std::env::var_os("USERPROFILE")?);
-    ["iCloudDrive", "iCloud Drive"].iter().map(|n| home.join(n)).find(|d| d.is_dir())
+/// A square code: its width in blocks, and an SVG path with the dark ones.
+#[derive(Serialize)]
+pub struct Code {
+    size: i32,
+    path: String,
 }
 
-/// Shortcuts saves in its own folder, which has a different name on Windows than on the phone.
-fn find(root: &Path) -> Option<PathBuf> {
-    let direct = root.join(NAME);
-    if direct.is_file() {
-        return Some(direct);
-    }
-    std::fs::read_dir(root).ok()?.flatten().map(|e| e.path().join(NAME)).find(|p| p.is_file())
+#[derive(Serialize)]
+pub struct StepsCodes {
+    key: Code,
+    address: Code,
 }
 
-fn written(path: &Path) -> Option<i64> {
-    let time = path.metadata().ok()?.modified().ok()?;
-    Some(time.duration_since(UNIX_EPOCH).ok()?.as_millis() as i64)
-}
-
-fn read(root: &Path) -> Result<Option<StepsFile>, String> {
-    let Some(path) = find(root) else { return Ok(None) };
-    let Some(written) = written(&path) else { return Ok(None) };
-    if path.metadata().map_err(|e| e.to_string())?.len() > TOO_BIG {
-        return Err("The steps file in iCloud Drive is too big to be from the shortcut.".into());
-    }
-    let bytes = std::fs::read(&path).map_err(|_| "The steps file could not be downloaded from iCloud.")?;
-    Ok(Some(StepsFile { text: String::from_utf8_lossy(&bytes).into(), written }))
-}
-
-/// Leaves the file alone when the phone has written a newer one in the meantime.
-fn clear(root: &Path, seen: i64) {
-    if let Some(path) = find(root).filter(|p| written(p) == Some(seen)) {
-        let _ = std::fs::remove_file(path);
-    }
+fn code(text: &str) -> Result<Code, String> {
+    let qr = QrCode::encode_text(text, QrCodeEcc::Low).map_err(|e| e.to_string())?;
+    let size = qr.size();
+    let path = (0..size)
+        .flat_map(|y| (0..size).map(move |x| (x, y)))
+        .filter(|&(x, y)| qr.get_module(x, y))
+        .map(|(x, y)| format!("M{x} {y}h1v1h-1z"))
+        .collect();
+    Ok(Code { size, path })
 }
 
 #[tauri::command]
 pub fn steps_view(state: State<'_, App>) -> Result<StepsView, String> {
-    let notes: Notes = lock(&state)?.note("steps")?;
-    Ok(StepsView { icloud: icloud().is_some(), on: notes.on, last: notes.last })
+    let notes: Notes = with(&state.db, |d| d.note("steps"))?;
+    Ok(StepsView { on: notes.on && config(&state.db)?.on, last: notes.last })
 }
 
+/// Makes the file when it is not there yet, and gives the codes for the phone.
 #[tauri::command]
-pub async fn steps_read() -> Result<Option<StepsFile>, String> {
-    let Some(root) = icloud() else { return Ok(None) };
-    // Windows may have to download it first, which takes a moment.
-    tauri::async_runtime::spawn_blocking(move || read(&root)).await.map_err(|e| e.to_string())?
-}
-
-/// The days in the file are saved, so it can go.
-#[tauri::command]
-pub fn steps_saved(state: State<'_, App>, written: i64) -> Result<(), String> {
-    lock(&state)?.set_note("steps", &Notes { on: true, last: written })?;
-    if let Some(root) = icloud() {
-        clear(&root, written);
+pub async fn steps_codes(state: State<'_, App>, live: State<'_, Live>) -> Result<StepsCodes, String> {
+    if !config(&state.db)?.on {
+        return Err("Sign in with Google under Sync first.".into());
     }
-    Ok(())
+    let google = live.google().map_err(say)?;
+    let there = google.list().await.map_err(say)?.into_iter().find(|f| f.name == NAME);
+    let file = match there {
+        Some(f) => f,
+        None => google.put(None, NAME, Vec::new()).await.map_err(say)?,
+    };
+    let codes = StepsCodes { key: code(&google.phone_key())?, address: code(&google.phone_address(&file.id))? };
+    with(&state.db, |d| {
+        let mut notes: Notes = d.note("steps")?;
+        if notes.file != file.id {
+            notes = Notes { file: file.id, ..Notes::default() };
+        }
+        // Read it again, so that setting up a second time can be tried out as well.
+        notes.md5.clear();
+        d.set_note("steps", &notes)
+    })?;
+    Ok(codes)
+}
+
+/// What the phone wrote, when that is new.
+#[tauri::command]
+pub async fn steps_read(state: State<'_, App>, live: State<'_, Live>) -> Result<Option<StepsFile>, String> {
+    let notes: Notes = with(&state.db, |d| d.note("steps"))?;
+    if notes.file.is_empty() || !config(&state.db)?.on {
+        return Ok(None);
+    }
+    let google = live.google().map_err(say)?;
+    let Some(file) = google.list().await.map_err(say)?.into_iter().find(|f| f.id == notes.file) else {
+        // Deleted in Google Drive, or this is another account. The phone has to be set up again.
+        with(&state.db, |d| d.set_note("steps", &Notes { last: notes.last, ..Notes::default() }))?;
+        return Ok(None);
+    };
+    if file.md5 == notes.md5 {
+        return Ok(None);
+    }
+    let written = google.written(&file.id).await.map_err(say)?;
+    let bytes = google.get(&file.id).await.map_err(say)?;
+    if bytes.len() > TOO_BIG {
+        return Err("The steps file in Google Drive is too big to be from the shortcut.".into());
+    }
+    let text = String::from_utf8_lossy(&bytes).into_owned();
+    Ok((!text.trim().is_empty()).then_some(StepsFile { text, written, md5: file.md5 }))
+}
+
+/// The days in the file are saved, so it does not have to be read again.
+#[tauri::command]
+pub fn steps_saved(state: State<'_, App>, md5: String, written: i64) -> Result<(), String> {
+    with(&state.db, |d| {
+        let notes: Notes = d.note("steps")?;
+        d.set_note("steps", &Notes { on: true, last: written, md5, ..notes })
+    })
 }
 
 #[cfg(test)]
@@ -104,19 +134,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn finds_the_file_and_only_deletes_what_was_read() {
-        let root = std::env::temp_dir().join(format!("lifeos-icloud-{}", uuid::Uuid::new_v4()));
-        let inside = root.join("Shortcuts");
-        std::fs::create_dir_all(&inside).unwrap();
-        assert!(read(&root).unwrap().is_none());
-        std::fs::write(inside.join(NAME), "steps 2026-12-27 8412").unwrap();
-        std::fs::write(inside.join("other.txt"), "mine").unwrap();
-        let file = read(&root).unwrap().unwrap();
-        assert_eq!(file.text, "steps 2026-12-27 8412");
-        clear(&root, file.written - 1);
-        assert!(read(&root).unwrap().is_some());
-        clear(&root, file.written);
-        assert!(read(&root).unwrap().is_none());
-        assert!(inside.join("other.txt").is_file());
+    fn a_key_fits_in_a_code() {
+        let c = code(&"x".repeat(500)).unwrap();
+        assert!(c.size < 90 && c.path.starts_with("M0 0h1v1h-1z"));
     }
 }

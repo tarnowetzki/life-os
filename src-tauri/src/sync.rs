@@ -3,6 +3,7 @@
 //! The files, all JSON, in a folder called "Life OS":
 //! - `device-<device>.json` is a `Device`: its name, when it last synced and what it keeps.
 //! - `changes-<device>-<module>-<number>.json` is a `Changes`: entries from that device's log.
+//! - `steps.txt` is written by an iPhone shortcut and is not part of syncing (`steps.rs`).
 //!
 //! A device only ever writes its own files, so two devices never write the same one, and nothing
 //! here depends on Windows. To take part, read every `changes` file and keep the entry with the

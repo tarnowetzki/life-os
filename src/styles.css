@@ -214,6 +214,8 @@ section > .empty { padding: 4px 12px; }
 .device + .device { border-top: 1px solid var(--track); }
 .device svg { flex: none; width: 30px; }
 ol.how { margin: 0; padding: 0; list-style: none; counter-reset: n; display: flex; flex-direction: column; gap: 14px; }
+figure.code { margin: 0; display: grid; justify-items: center; gap: 8px; color: var(--muted); }
+figure.code svg { width: 280px; background: #fff; border-radius: 12px; }
 ol.how li { counter-increment: n; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: center; }
 ol.how li::before { content: counter(n); width: 30px; height: 30px; border-radius: 50%; background: var(--raised); color: var(--accent); display: grid; place-items: center; font: 600 15px var(--display); }
 .divided { border-top: 1px solid var(--track); padding-top: 14px; }

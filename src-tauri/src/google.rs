@@ -20,6 +20,7 @@ const SECRET: Option<&str> = option_env!("LIFEOS_GOOGLE_SECRET");
 const STAND_IN: Option<&str> = option_env!("LIFEOS_GOOGLE");
 const SCOPE: &str = "https://www.googleapis.com/auth/drive.file";
 const FOLDER: &str = "application/vnd.google-apps.folder";
+const UPLOAD: (&str, &str) = ("https://www.googleapis.com/upload/drive/v3/files", "/upload");
 const NOT_BUILT: &str = "This copy of Life OS was built without syncing.";
 /// How long the app waits for someone to finish in the browser.
 const PATIENCE: Duration = Duration::from_secs(10 * 60);
@@ -170,6 +171,31 @@ impl Google {
         Ok(body["user"]["emailAddress"].as_str().unwrap_or("Your Google account").into())
     }
 
+    /// What the phone sends to Google to be let in. It is JSON because Google then takes it
+    /// whatever kind of text the phone says it is.
+    pub fn phone_key(&self) -> String {
+        json!({
+            "client_id": CLIENT,
+            "client_secret": SECRET,
+            "refresh_token": self.refresh,
+            "grant_type": "refresh_token",
+        })
+        .to_string()
+    }
+
+    /// Where the phone writes over a file.
+    pub fn phone_address(&self, id: &str) -> String {
+        format!("{}/{id}?uploadType=media", at(UPLOAD.0, UPLOAD.1))
+    }
+
+    /// When a file was last written, in milliseconds since 1970.
+    pub async fn written(&self, id: &str) -> Result<i64> {
+        let url = self.api(&format!("/files/{id}"), &[("fields", "modifiedTime")]);
+        let body = self.json(self.http.get(url)).await?;
+        let time = body["modifiedTime"].as_str().and_then(|t| chrono::DateTime::parse_from_rfc3339(t).ok());
+        Ok(time.ok_or_else(incomplete)?.timestamp_millis())
+    }
+
     /// Everything the app has made in this Drive that is not in the bin.
     async fn everything(&self) -> Result<Vec<Value>> {
         let mut out = Vec::new();
@@ -243,7 +269,7 @@ impl Remote for Google {
     }
 
     async fn put(&self, id: Option<&str>, name: &str, body: Vec<u8>) -> Result<File> {
-        let base = at("https://www.googleapis.com/upload/drive/v3/files", "/upload");
+        let base = at(UPLOAD.0, UPLOAD.1);
         let fields = "fields=id,name,md5Checksum";
         let request = match id {
             Some(id) => self

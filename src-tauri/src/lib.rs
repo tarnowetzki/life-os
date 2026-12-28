@@ -165,6 +165,7 @@ pub fn run() {
             live::sync_remove,
             live::sync_sign_out,
             steps::steps_view,
+            steps::steps_codes,
             steps::steps_read,
             steps::steps_saved,
             updates::version_info,
