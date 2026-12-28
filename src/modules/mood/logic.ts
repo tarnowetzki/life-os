@@ -99,6 +99,8 @@ export function calendar(all: CheckIn[], now: Day) {
 
 export interface Pair {
   title: string;
+  /** The values are minutes instead of 1 to 5. */
+  time?: boolean;
   sides: { name: string; value: number }[];
 }
 

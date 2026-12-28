@@ -4,8 +4,9 @@ import { settings } from '../../core/settings';
 import { Remove } from '../../ui/parts';
 import { days as trainedDays } from '../gym/data';
 import { nights } from '../sleep/data';
-import { slept } from '../sleep/logic';
-import { checkInOf, checkIns, removeCheckIn, saveCheckIn } from './data';
+import { long, slept } from '../sleep/logic';
+import { lateSleep, usual } from './caffeine';
+import { checkInOf, checkIns, drinks, levels, removeCheckIn, saveCheckIn } from './data';
 import { addTag, calendar, choices, COLOURS, ENERGY, MOODS, onGoodDays, points, STRESS, together, type Range } from './logic';
 import './mood.css';
 
@@ -34,7 +35,7 @@ export const Faces = ({ value, onPick }: { value?: number; onPick: (mood: number
   </div>
 );
 
-function Scale({ name, words, ends, value, colour, onPick }: { name: string; words: string[]; ends: [string, string]; value: number; colour: string; onPick: (n: number) => void }) {
+export function Scale({ name, words, ends, value, colour, onPick }: { name: string; words: string[]; ends: [string, string]; value: number; colour: string; onPick: (n: number) => void }) {
   return (
     <div className="scale">
       <div><b>{name}</b><small>{value ? words[value - 1] : 'Pick one'}</small></div>
@@ -47,7 +48,7 @@ function Scale({ name, words, ends, value, colour, onPick }: { name: string; wor
 }
 
 /** Fills in or changes one day. Give it a new `key` for another day. */
-export function MoodForm({ day, now, first, pick, done }: { day: Day; now: Day; first?: number; pick: (day: Day) => void; done?: () => void }) {
+export function MoodForm({ day, now, first, brief, pick, done }: { day: Day; now: Day; first?: number; /** Only shows the faces until one is picked. */ brief?: boolean; pick: (day: Day) => void; done?: () => void }) {
   const saved = checkInOf(day);
   const [f, setF] = useState(() => ({ mood: 0, energy: 0, stress: 0, tags: [] as string[], note: '', ...saved, ...(first && { mood: first }) }));
   const [own, setOwn] = useState<string | null>(null);
@@ -55,8 +56,10 @@ export function MoodForm({ day, now, first, pick, done }: { day: Day; now: Day; 
   const [sure, setSure] = useState(false);
   const known = choices(checkIns(), now, f.tags);
   const note = f.note.trim();
-  const ready = !!(f.mood && f.energy && f.stress);
-  const same = saved && saved.mood === f.mood && saved.energy === f.energy && saved.stress === f.stress && saved.note === note && saved.tags.join('|') === f.tags.join('|');
+  // Until something is picked here, it follows what was logged during the day.
+  const energy = f.energy || usual(levels(), day);
+  const ready = !!(f.mood && energy && f.stress);
+  const same = saved && saved.mood === f.mood && saved.energy === energy && saved.stress === f.stress && saved.note === note && saved.tags.join('|') === f.tags.join('|');
   const flip = (t: string) => setF({ ...f, tags: f.tags.includes(t) ? f.tags.filter((x) => x !== t) : [...f.tags, t] });
   const add = () => {
     const t = addTag(own ?? '', known);
@@ -68,13 +71,14 @@ export function MoodForm({ day, now, first, pick, done }: { day: Day; now: Day; 
     if (!ready) return;
     // Something typed but not added yet still counts.
     const t = own === null ? null : addTag(own, known);
-    void saveCheckIn({ ...f, day, note, tags: t && !f.tags.includes(t) ? [...f.tags, t] : f.tags });
+    void saveCheckIn({ ...f, energy, day, note, tags: t && !f.tags.includes(t) ? [...f.tags, t] : f.tags });
     done?.();
   };
   return (
     <form className="mood-form" onSubmit={submit}>
       <Faces value={f.mood || undefined} onPick={(mood) => setF({ ...f, mood })} />
-      <Scale name="Energy" words={ENERGY} ends={['Empty', 'Full']} value={f.energy} colour="#74c8ff" onPick={(energy) => setF({ ...f, energy })} />
+      {brief && !f.mood ? <small>{energy ? 'Your energy is filled in from the day. ' : ''}Tap a face to fill in the rest.</small> : <>
+      <Scale name="Energy" words={ENERGY} ends={['Empty', 'Full']} value={energy} colour="#74c8ff" onPick={(energy) => setF({ ...f, energy })} />
       <Scale name="Stress" words={STRESS} ends={['Calm', 'Too much']} value={f.stress} colour="#b3adff" onPick={(stress) => setF({ ...f, stress })} />
       <div className="field">
         <small id="part">What played a part? You can skip this</small>
@@ -90,6 +94,7 @@ export function MoodForm({ day, now, first, pick, done }: { day: Day; now: Day; 
       </div>
       <textarea aria-label="Note" rows={2} maxLength={2000} placeholder="A note, if you like" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
       <button className="primary save" disabled={!ready || (same && !own)}>{same && !own ? 'Saved' : 'Save'}</button>
+      </>}
       <div className="night-foot">
         {other ? (
           <label className="grow">Which day?
@@ -143,7 +148,7 @@ export function Chart({ now, range, pick, width: W, height: H }: { now: Day; ran
 export function Together() {
   const all = checkIns();
   const sleepOn = settings.moduleOn('sleep'), gymOn = settings.moduleOn('gym');
-  const pairs = together(all, sleepOn ? new Map(nights().map((n) => [n.day, slept(n)])) : null, gymOn ? new Set(trainedDays().keys()) : null);
+  const pairs = [...(sleepOn ? [lateSleep(drinks(), levels(), nights().map((n) => ({ ...n, slept: slept(n) })))].filter((p) => !!p) : []), ...together(all, sleepOn ? new Map(nights().map((n) => [n.day, slept(n)])) : null, gymOn ? new Set(trainedDays().keys()) : null)];
   const good = onGoodDays(all);
   if (!pairs.length && !good.length) {
     return <p className="muted">{sleepOn || gymOn ? `Fill in a few weeks, and this compares your days with your ${[sleepOn && 'sleep', gymOn && 'training'].filter(Boolean).join(' and ')}.` : 'Fill in a few weeks, and this shows what your good days have in common.'}</p>;
@@ -153,11 +158,11 @@ export function Together() {
       {pairs.map((p) => (
         <div key={p.title}>
           <b>{p.title}</b>
-          {p.sides.map((s, i) => <div className="side-by" key={s.name}><span>{s.name}</span><i><u style={{ width: `${s.value * 20}%`, background: i ? '#3c6168' : p.title.startsWith('Energy') ? '#74c8ff' : 'var(--accent)' }} /></i><em>{s.value.toFixed(1)}</em></div>)}
+          {p.sides.map((s, i) => <div className="side-by" key={s.name}><span>{s.name}</span><i><u style={{ width: `${Math.min(100, p.time ? s.value / 6 : s.value * 20)}%`, background: i ? '#3c6168' : p.time ? '#ffbf96' : p.title.startsWith('Energy') ? '#74c8ff' : 'var(--accent)' }} /></i><em>{p.time ? long(Math.round(s.value)).replace(' min', '') : s.value.toFixed(1)}</em></div>)}
         </div>
       ))}
       {good.length > 0 && <div><b>Most often on good days</b><p>{good.join(', ')}</p></div>}
-      <small>{pairs.length > 0 && 'Out of 5. '}This shows what goes together, not what causes what.</small>
+      <small>{pairs.some((p) => !p.time) && 'Mood and energy are out of 5. '}This shows what goes together, not what causes what.</small>
     </div>
   );
 }

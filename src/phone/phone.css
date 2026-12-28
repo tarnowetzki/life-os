@@ -103,3 +103,8 @@ input, textarea { font-size: 16px; }
 .phone .calendar button { height: 38px; }
 .phone .own { flex: 1 1 100%; }
 .phone .own input { flex: 1; }
+.day-move { display: flex; align-items: center; justify-content: space-between; }
+.phone .mood-form .time, .phone .mood-form .num { height: 58px; }
+.phone .seg .pill { padding: 0 15px; }
+.phone .pair .num button { width: 40px; font-size: 22px; color: var(--accent); }
+.phone .pair .num input { font: 500 20px var(--display); }

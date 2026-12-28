@@ -11,7 +11,7 @@ export const Length = ({ minutes: m }: { minutes: number }) => (
   <div className="slept" aria-label={long(m)}>{Math.floor(m / 60)}<small>h</small> {m % 60}<small>min</small></div>
 );
 
-function Time({ label, value, onChange }: { label: string; value: string; onChange: (t: string) => void }) {
+export function Time({ label, value, onChange }: { label: string; value: string; onChange: (t: string) => void }) {
   const by = (n: number) => isTime(value) && onChange(later(value, n));
   return (
     <div className="field">

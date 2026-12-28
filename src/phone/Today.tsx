@@ -5,18 +5,19 @@ import { useDay } from '../screens/Today';
 import { settings } from '../core/settings';
 import { Panel, RankBadge, Tick } from '../ui/parts';
 import type { Page } from './App';
+import { Quick, type Logging } from '../modules/mood/day';
 import { MoodCard, type Asked } from './Mood';
 import { SleepCard } from './Sleep';
 
 type Day = ReturnType<typeof useDay>;
 
-export function Today({ light, go, fillNight, ask }: { light: ReactNode; go: (page: Page) => void; fillNight: () => void; ask: (a: Asked) => void }) {
+export function Today({ light, go, fillNight, ask, log }: { light: ReactNode; go: (page: Page) => void; fillNight: () => void; ask: (a: Asked) => void; log: (l: Logging) => void }) {
   const { now, nodes, items, rank, headline } = useDay();
   return (
     <>
       <header className="top"><div><small>{longDay(now)}</small><h1>{headline}</h1></div>{light}</header>
       {settings.moduleOn('sleep') && <SleepCard now={now} open={fillNight} />}
-      {settings.moduleOn('mood') && <MoodCard now={now} open={ask} />}
+      {settings.moduleOn('mood') && <><MoodCard now={now} open={ask} /><Panel><Quick day={now} open={log} /></Panel></>}
       <Ring nodes={nodes} items={items} rank={rank} go={go} />
       <Panel className="rank-line"><RankBadge metal={rank.metal} size={34} /><b className="grow">{rank.name}</b><small>{rank.toNext}</small></Panel>
       <Panel className="list">

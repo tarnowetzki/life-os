@@ -12,7 +12,8 @@ import { disconnect, openPhone, phone } from './backend';
 import { Connect } from './Connect';
 import { AddFood, Diet, type Adding } from './Diet';
 import { Gym } from './Gym';
-import { CheckIn, Mood, type Asked } from './Mood';
+import type { Logging } from '../modules/mood/day';
+import { CheckIn, Log, Mood, type Asked } from './Mood';
 import { Night, Sleep } from './Sleep';
 import { Today } from './Today';
 import { Todo } from './Todo';
@@ -34,8 +35,10 @@ export function App() {
   const [page, setPage] = useState<Page>('today');
   const [night, setNight] = useState<Day | null>(null);
   const [asked, setAsked] = useState<Asked | null>(null);
+  const [logging, setLogging] = useState<Logging | null>(null);
   const [adding, setAdding] = useState<Adding | null>(null);
   const [dietDay, setDietDay] = useState<Day | null>(null);
+  const [moodDay, setMoodDay] = useState<Day | null>(null);
   const [ready, setReady] = useState(false);
   const [problem, setProblem] = useState('');
   const [info, setInfo] = useState(false);
@@ -62,7 +65,9 @@ export function App() {
     setNight(fill);
     setAdding(null);
     setAsked(null);
+    setLogging(null);
     setDietDay(null);
+    setMoodDay(null);
     window.scrollTo(0, 0);
   };
   const food = (a: Adding | null) => {
@@ -73,14 +78,18 @@ export function App() {
     setAsked(a);
     window.scrollTo(0, 0);
   };
+  const log = (l: Logging | null) => {
+    setLogging(l);
+    window.scrollTo(0, 0);
+  };
   const light = <button className="sync-tab" onClick={() => setInfo(true)}><StatusLight />{statusText(v)}</button>;
   return (
     <div className={`phone ${settings.effects() ? '' : 'calm'}`}>
       {store.error && <div className="alert" role="alert"><span className="grow">{store.error}</span><button className="link" onClick={() => store.fail(null)}>Close</button></div>}
       {(v.newer || store.hasNewer(KNOWN)) && <p className="notice small">Your laptop has a newer version. Close Life OS here and open it again to see everything.</p>}
       {v.clock !== null && <p className="notice small">The clock on this phone is wrong. Set it right, or older changes may count as newer ones.</p>}
-      <main key={`${page} ${!!night} ${!!adding} ${!!asked}`}>
-        {night && sleep ? <Night first={night} close={() => go(page)} /> : asked && mood ? <CheckIn asked={asked} close={() => ask(null)} /> : page === 'todo' ? <Todo light={light} /> : page === 'diet' && diet ? (adding ? <AddFood adding={adding} close={() => food(null)} /> : <Diet light={light} day={dietDay} pick={setDietDay} open={food} />) : page === 'gym' && gym ? <Gym light={light} /> : page === 'sleep' && sleep ? <Sleep light={light} open={(day) => go('sleep', day)} level={level('sleep')} /> : page === 'mood' && mood ? <Mood light={light} open={ask} level={level('mood')} /> : <Today light={light} go={go} fillNight={() => go('today', today())} ask={ask} />}
+      <main key={`${page} ${!!night} ${!!adding} ${!!asked} ${!!logging}`}>
+        {night && sleep ? <Night first={night} close={() => go(page)} /> : logging && mood ? <Log logging={logging} close={() => log(null)} /> : asked && mood ? <CheckIn asked={asked} close={() => ask(null)} /> : page === 'todo' ? <Todo light={light} /> : page === 'diet' && diet ? (adding ? <AddFood adding={adding} close={() => food(null)} /> : <Diet light={light} day={dietDay} pick={setDietDay} open={food} />) : page === 'gym' && gym ? <Gym light={light} /> : page === 'sleep' && sleep ? <Sleep light={light} open={(day) => go('sleep', day)} level={level('sleep')} /> : page === 'mood' && mood ? <Mood light={light} open={ask} log={log} day={moodDay} pick={setMoodDay} level={level('mood')} /> : <Today light={light} go={go} fillNight={() => go('today', today())} ask={ask} log={log} />}
       </main>
       <nav className="tabs" aria-label="Sections">
         {(['today', 'todo', ...(diet ? ['diet'] : []), ...(gym ? ['gym'] : [])] as ('today' | 'todo' | 'diet' | 'gym')[]).map((id) => (

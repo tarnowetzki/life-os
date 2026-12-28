@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import type { Day } from '../core/dates';
+import { addDays, shortDay, type Day } from '../core/dates';
 import { useStore } from '../core/store';
 import { useToday } from '../core/useToday';
 import { checkInOf, checkIns } from '../modules/mood/data';
 import { EVENING, inWords, MOODS, summary, type Range } from '../modules/mood/logic';
 import { Calendar, Chart, dayName, Face, Faces, MoodForm, Together } from '../modules/mood/parts';
-import { Ranges } from '../modules/sleep/parts';
-import { Panel } from '../ui/parts';
+import { CaffeineForm, DayChart, DayList, EnergyForm, Quick, type Logging } from '../modules/mood/day';
+import { RANGES } from '../modules/sleep/parts';
+import { Panel, Segments } from '../ui/parts';
 
 /** Which day to fill in, and the face that was tapped. */
 export interface Asked {
@@ -39,10 +40,24 @@ export function CheckIn({ asked, close }: { asked: Asked; close: () => void }) {
   );
 }
 
-export function Mood({ light, open, level }: { light: ReactNode; open: (a: Asked) => void; level: number }) {
+export function Log({ logging: { kind, day, id }, close }: { logging: Logging; close: () => void }) {
   useStore();
   const now = useToday();
-  const [range, setRange] = useState<Range>('month');
+  const Form = kind === 'caffeine' ? CaffeineForm : EnergyForm;
+  return (
+    <>
+      <header className="top"><div>{day !== now && <small>{shortDay(day)}</small>}<h1>{kind === 'caffeine' ? 'Caffeine' : 'Energy'}</h1></div><button className="link" onClick={close}>Cancel</button></header>
+      <Form day={day} now={now} id={id} done={close} />
+    </>
+  );
+}
+
+export function Mood({ light, open, log, level, day: picked, pick: pickDay }: { light: ReactNode; open: (a: Asked) => void; log: (l: Logging) => void; level: number; day: Day | null; pick: (day: Day | null) => void }) {
+  useStore();
+  const now = useToday();
+  const [range, setRange] = useState<Range | 'day'>('day');
+  const day = picked ?? now;
+  const move = (n: number) => pickDay(addDays(day, n) === now ? null : addDays(day, n));
   const c = checkInOf(now);
   const pick = (day: Day) => open({ day });
   return (
@@ -52,9 +67,18 @@ export function Mood({ light, open, level }: { light: ReactNode; open: (a: Asked
         <Panel className="ask"><Face mood={c.mood} size={46} /><span className="grow"><b>{MOODS[c.mood - 1]}</b>{inWords(c).map((t) => <small key={t}>{t}</small>)}</span><button className="link" onClick={() => pick(now)}>Edit</button></Panel>
       ) : <MoodCard now={now} open={open} always />}
       <Panel>
-        <div><Ranges value={range} onPick={setRange} /></div>
+        <div><Segments label="Period" options={[{ id: 'day', name: 'Day' }, ...RANGES]} value={range} onPick={setRange} /></div>
+        {range === 'day' ? (
+          <>
+            <div className="day-move"><button className="round" aria-label="Day before" onClick={() => move(-1)}>‹</button><b>{day === now ? 'Today' : shortDay(day)}</b><button className="round" aria-label="Day after" disabled={day >= now} onClick={() => move(1)}>›</button></div>
+            <DayChart day={day} width={326} height={210} />
+            <Quick day={day} open={log} />
+            <DayList day={day} open={log} />
+          </>
+        ) : <>
         {range === 'month' ? <Calendar now={now} pick={pick} /> : <Chart now={now} range={range} pick={pick} width={326} height={220} />}
         <small>{summary(checkIns(), now, range) ?? 'No days filled in for this period.'}</small>
+        </>}
       </Panel>
       <Panel title="What goes together"><Together /></Panel>
     </>
