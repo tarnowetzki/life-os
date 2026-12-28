@@ -68,7 +68,7 @@ export function Settings({ updater }: { updater: Updater }) {
 
       <Panel title="Updates" side={version && `Version ${version.current}`}>
         <div aria-live="polite">
-          {state.step === 'idle' && <p>Life OS checks for updates each time it opens.</p>}
+          {state.step === 'idle' && <p>Life OS checks for updates when it opens, and every half hour after that.</p>}
           {state.step === 'checking' && <p>Checking for updates…</p>}
           {state.step === 'latest' && <p>You have the latest version.</p>}
           {state.step === 'failed' && <p>That didn't work, and nothing was changed. Check your internet connection and try again.<small className="block">{state.reason}</small></p>}

@@ -22,6 +22,8 @@ export interface Food extends Values {
   from: 'off' | 'usda' | 'own';
   /** One of the built-in everyday names, which searching puts first. Not saved. */
   everyday?: boolean;
+  /** Set while a product is new, until it is added. Not saved. `odd` means its own numbers don't fit together. */
+  unchecked?: 'fine' | 'odd';
 }
 export const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
 export type MealId = (typeof MEALS)[number];
@@ -156,11 +158,53 @@ export function fromOff(p: Record<string, unknown>): Food | null {
   const brand = String(brands ?? '').replace(/^[a-z]{2}:/, '').replace(/-/g, ' ').trim().slice(0, 40);
   const serving = number(p.serving_quantity);
   return {
-    id: `off-${code}`, name, code, from: 'off', kcal: Math.round(kcal), protein: tidy(protein),
+    id: `off-${code}`, name, code, from: 'off', unchecked: addsUp(p) ? 'fine' : 'odd', kcal: Math.round(kcal), protein: tidy(protein),
     ...(brand ? { brand } : {}),
     ...(carbs === undefined ? {} : { carbs: tidy(carbs) }), ...(fat === undefined ? {} : { fat: tidy(fat) }),
     ...(serving && serving < 2000 ? { portions: [{ name: 'serving', grams: tidy(serving) }] } : {}),
   };
+}
+
+/** Whether calories, protein, carbs and fat fit together, with room for rounding and how countries count fibre. */
+export function addsUp(p: Record<string, unknown>): boolean {
+  const n = (p.nutriments ?? {}) as Record<string, unknown>;
+  const energy = number(n['energy-kcal_100g']);
+  const [protein, carbs, fat] = ['proteins_100g', 'carbohydrates_100g', 'fat_100g'].map((k) => number(n[k]));
+  if (energy === undefined || protein === undefined || carbs === undefined || fat === undefined) return true;
+  if (protein + carbs + fat > 105) return false;
+  // Wine, vinegar and the like get their energy from things that are rarely filled in.
+  if (energy <= 90 && protein + carbs + fat < 8) return true;
+  // Fibre gives 2, alcohol 7, and sweeteners up to 2.4 kcal a gram. American labels count fibre and sweeteners as carbs without saying so.
+  const fibre = number(n.fiber_100g) ?? 0, sweet = number(n.polyols_100g) ?? ((number(n.sugars_100g) ?? 0) < 2 ? carbs * 0.6 : 0);
+  const least = protein * 4 + Math.max(0, carbs - sweet - fibre) * 4 + fat * 9;
+  const most = protein * 4 + carbs * 4 + fat * 9 + fibre * 2 + (number(n.alcohol_100g) ?? 0) * 5.6;
+  return energy >= least * 0.75 - 20 && energy <= most * 1.25 + 25;
+}
+
+const wordsOf = (text: string) => [...new Set(plain(text).split(/[^a-z0-9]+/).filter((w) => w.length > 1))];
+const among = (some: string[], all: string[]) => some.filter((a) => all.some((b) => a === b || (Math.min(a.length, b.length) > 3 && (a.startsWith(b) || b.startsWith(a))))).length / (some.length || 1);
+export interface Doubt {
+  /** The product most like the others, to take the values from. */
+  usual: Food;
+  low: boolean;
+}
+/** Compares a product with others of about the same name. Only speaks up when those agree with each other. */
+export function compare(food: Food, others: Food[]): Doubt | null {
+  const mine = wordsOf(food.name), brand = wordsOf(food.brand ?? '');
+  const alike = others.filter((o) => {
+    if (o.code === food.code || o.unchecked === 'odd') return false;
+    const theirs = wordsOf(o.name), extra = [...brand, ...wordsOf(o.brand ?? '')];
+    // The brand is in some names and not in others.
+    return among(mine, [...theirs, ...extra]) >= 0.8 && among(theirs, [...mine, ...extra]) >= 0.7;
+  }).sort((a, b) => a.kcal - b.kcal);
+  if (alike.length < 3) return null;
+  const middle = alike[Math.floor(alike.length / 2)].kcal;
+  if (middle < 20) return null;
+  if (alike.filter((o) => Math.abs(o.kcal - middle) <= 10 + middle * 0.12).length / alike.length < 0.7) return null;
+  if (Math.abs(food.kcal - middle) <= 20 + middle * 0.25) return null;
+  const known = alike.filter((o) => o.carbs !== undefined && o.fat !== undefined);
+  const usual = (known.length ? known : alike).reduce((a, b) => (Math.abs(b.kcal - middle) < Math.abs(a.kcal - middle) ? b : a));
+  return { usual, low: food.kcal < middle };
 }
 
 /** Whether the last digit of a barcode fits the others, which catches a misread one. */

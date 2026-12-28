@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import list from './plain-foods.json';
-import { columns, find, fromOff, inGrams, isCode, mealAt, onePortion, recent, summary, total, xp, type Entry, type Goal } from './logic';
+import { addsUp, columns, compare, find, fromOff, inGrams, isCode, mealAt, onePortion, recent, summary, total, xp, type Entry, type Goal } from './logic';
 
 const now = '2026-12-28';
 let at = 0;
@@ -37,13 +37,34 @@ test('finding plain foods', () => {
 });
 test('products from Open Food Facts', () => {
   const p = { code: '3017620422003', product_name: 'Nutella', brands: 'Ferrero,Nutella', serving_quantity: '15', nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: '30.9' } };
-  expect(fromOff(p)).toEqual({ id: 'off-3017620422003', name: 'Nutella', brand: 'Ferrero', code: '3017620422003', from: 'off', kcal: 539, protein: 6.3, carbs: 57.5, fat: 30.9, portions: [{ name: 'serving', grams: 15 }] });
+  expect(fromOff(p)).toEqual({ id: 'off-3017620422003', name: 'Nutella', brand: 'Ferrero', code: '3017620422003', from: 'off', unchecked: 'fine', kcal: 539, protein: 6.3, carbs: 57.5, fat: 30.9, portions: [{ name: 'serving', grams: 15 }] });
   expect(fromOff({ ...p, brands: ['xx:western-family'] })?.brand).toBe('western family');
   expect(fromOff({ ...p, nutriments: { 'energy-kj_100g': 418.4, proteins_100g: 1 } })).toMatchObject({ kcal: 100, protein: 1 });
   expect(fromOff({ ...p, nutriments: { proteins_100g: 1 } })).toBeNull();
   expect(fromOff({ ...p, nutriments: { 'energy-kcal_100g': 5390, proteins_100g: 1 } })).toBeNull();
   expect(fromOff({ ...p, product_name: '' })).toBeNull();
   expect(['3017620422003', '3017620422004', '96385074', '036000291452', '123'].map(isCode)).toEqual([true, false, true, true, false]);
+});
+test('values that do not fit together', () => {
+  const fits = (kcal: number, protein: number, carbs: number, fat: number, more = {}) => addsUp({ nutriments: { 'energy-kcal_100g': kcal, proteins_100g: protein, carbohydrates_100g: carbs, fat_100g: fat, ...more } });
+  expect(fits(539, 6.3, 57.5, 30.9)).toBe(true);
+  expect(fits(53, 6.3, 57.5, 30.9, { sugars_100g: 56 })).toBe(false);
+  expect(fits(539, 6.3, 5.7, 3)).toBe(false);
+  expect(fits(185, 0, 74, 0, { sugars_100g: 0 })).toBe(true);
+  expect(fits(160, 0, 66, 0, { polyols_100g: 65 })).toBe(true);
+  expect(fits(83, 0.1, 2, 0, { alcohol_100g: 13 })).toBe(true);
+  expect(fits(43, 0.5, 3.5, 0)).toBe(true);
+  expect(addsUp({ nutriments: { 'energy-kcal_100g': 100, proteins_100g: 3 } })).toBe(true);
+});
+test('a product that differs from the ones like it', () => {
+  const p = (code: string, name: string, kcal: number, brand = 'Skittles') => ({ id: code, code, name, brand, kcal, protein: 0, carbs: kcal / 4.5, fat: 4, from: 'off' as const });
+  const others = [p('1', 'Skittles Crazy Sours', 397), p('2', 'Crazy Sours Skittles', 403), p('3', 'Skittles Crazy Sour', 396), p('4', 'Crazy Sours', 411), p('5', 'Skittles Fruits', 50)];
+  const mine = p('9', 'skittles crazy sours', 144);
+  expect(compare(mine, others)).toMatchObject({ usual: { kcal: 403 }, low: true });
+  expect(compare({ ...mine, kcal: 380 }, others)).toBeNull();
+  expect(compare(mine, others.slice(0, 2))).toBeNull();
+  expect(compare(p('9', 'Cola Zero', 1, 'Fizz'), [p('1', 'Cola', 42, 'Fizz'), p('2', 'Cola', 42, 'Fizz'), p('3', 'Fizz Cola', 43, 'Fizz')])).toBeNull();
+  expect(compare(mine, [p('1', 'Skittles Crazy Sours', 397), p('2', 'Skittles Crazy Sours', 200), p('3', 'Skittles Crazy Sours', 300)])).toBeNull();
 });
 test('the chart leaves today out of averages', () => {
   const all = [e('2026-12-26', 2100, 100), e('2026-12-27', 1500, 50), e(now, 300, 10)];

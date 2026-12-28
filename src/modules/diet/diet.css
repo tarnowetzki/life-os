@@ -61,3 +61,7 @@ button.food:hover b, .food > button.grow:hover b { color: var(--accent); }
 .add-form > label:not(.photo) { font-size: 14px; font-weight: 400; color: var(--muted); }
 .add-form > label input { font-size: 17px; color: var(--text); }
 .day-pick { padding: 0; }
+.check { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 8px; background: #0f242a; }
+.check.wrong { background: #4a3324; gap: 10px; }
+.check .row { flex-wrap: wrap; }
+.check .link { padding: 0; }

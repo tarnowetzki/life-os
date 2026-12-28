@@ -1,9 +1,9 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { message, useStore } from '../../core/store';
 import type { Day } from '../../core/dates';
 import { num, Remove, Segments, Stepper } from '../../ui/parts';
 import * as data from './data';
-import { columns, find, goalOn, inGrams, MEAL_NAME, MEALS, onePortion, recent, summary, total, type Dish, type Entry, type Food, type MealId, type Part, type Range, type Values } from './logic';
+import { columns, find, goalOn, inGrams, MEAL_NAME, MEALS, onePortion, recent, summary, total, type Dish, type Doubt, type Entry, type Food, type MealId, type Part, type Range, type Values } from './logic';
 import './diet.css';
 
 export const n = (v: number) => Math.round(v).toLocaleString('en-GB');
@@ -166,7 +166,8 @@ function Pick({ c, tab, setTab, canScan, added, didAdd }: { c: Common; tab: 'rec
     setOnline({ asked: q });
     try {
       const list = await data.searchOff(q);
-      setOnline((o) => (o?.asked === q ? { asked: q, list } : o));
+      // The ones that can't be right go last.
+      setOnline((o) => (o?.asked === q ? { asked: q, list: [...list.filter((f) => f.unchecked !== 'odd'), ...list.filter((f) => f.unchecked === 'odd')] } : o));
     } catch (e) {
       setOnline((o) => (o?.asked === q ? { asked: q, problem: message(e) } : o));
     }
@@ -218,7 +219,43 @@ function Pick({ c, tab, setTab, canScan, added, didAdd }: { c: Common; tab: 'rec
   );
 }
 
-function FoodForm({ c, food, entry, fixed }: { c: Common; food: Food; entry?: Entry; fixed?: boolean }) {
+/** Asks about the values of a product nobody here has used before. */
+function Check({ food, doubt, looking, use, type }: { food: Food; doubt: Doubt | null; looking: boolean; use: (f: Food) => void; type: () => void }) {
+  const wrong = doubt || food.unchecked === 'odd';
+  return (
+    <div className={`check ${wrong ? 'wrong' : ''}`} role="status">
+      {doubt ? <p><b>This looks too {doubt.low ? 'low' : 'high'}.</b> It says {n(food.kcal)} kcal in 100 g. Similar products have about {n(doubt.usual.kcal)}.</p>
+        : wrong ? <p><b>These numbers don't add up.</b> It says {n(food.kcal)} kcal in 100 g, which doesn't fit its protein, carbs and fat.</p>
+          : <p><b>{n(food.kcal)} kcal in 100 g.</b> Does that match the package?{looking && ' Comparing it with similar products.'}</p>}
+      <div className="row">
+        {doubt && <button type="button" className="primary" onClick={() => use({ ...food, unchecked: undefined, kcal: doubt.usual.kcal, protein: doubt.usual.protein, carbs: doubt.usual.carbs, fat: doubt.usual.fat })}>Use {n(doubt.usual.kcal)} kcal</button>}
+        <button type="button" className={wrong ? 'quiet' : 'link'} onClick={type}>{wrong ? 'Type in the package' : 'No, correct it'}</button>
+      </div>
+    </div>
+  );
+}
+
+function FoodForm({ c, food: first, entry, fixed }: { c: Common; food: Food; entry?: Entry; fixed?: boolean }) {
+  const [food, setFood] = useState(first);
+  const [doubt, setDoubt] = useState<Doubt | null>(null);
+  const [looking, setLooking] = useState(!!first.unchecked);
+  const [waiting, setWaiting] = useState(false);
+  const warned = useRef(0);
+  useEffect(() => {
+    if (!first.unchecked) return;
+    let on = true;
+    const done = (d: Doubt | null) => {
+      if (!on) return;
+      on = false;
+      if (d) warned.current = Date.now();
+      setDoubt(d);
+      setLooking(false);
+      setWaiting(false);
+    };
+    void data.doubtAbout(first).then(done);
+    const timer = setTimeout(() => done(null), 5000);
+    return () => { on = false; clearTimeout(timer); };
+  }, []);
   const last = recent(data.entries(), 1000).find((e) => e.food === food.id)?.grams;
   const [grams, setGrams] = useState(text(entry?.grams ?? last ?? food.portions?.[0]?.grams ?? 100));
   const [sure, setSure] = useState(false);
@@ -229,6 +266,9 @@ function FoodForm({ c, food, entry, fixed }: { c: Common; food: Food; entry?: En
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!ready) return;
+    // The comparison comes first, and a warning that has only just appeared has to be seen.
+    if (looking) return setWaiting(true);
+    if (doubt && Date.now() - warned.current < 700) return;
     const { kcal, protein, carbs, fat } = values;
     if (entry) void data.changeEntry({ ...entry, name: food.name, grams: g, meal: c.meal, kcal, protein, carbs, fat });
     else void data.addFood(food, g, c);
@@ -237,12 +277,13 @@ function FoodForm({ c, food, entry, fixed }: { c: Common; food: Food; entry?: En
   return (
     <form onSubmit={submit} className="add-form">
       <Nutrients v={values} />
+      {food.unchecked && <Check food={food} doubt={doubt} looking={looking} use={(f) => { setFood(f); setDoubt(null); }} type={() => c.go({ at: 'values', food })} />}
       <Amount label="Amount, grams" value={grams} step={10} onChange={setGrams} />
       <div className="choices">{chips.map((x) => <button type="button" key={x.name} aria-pressed={g === x.grams} onClick={() => setGrams(String(x.grams))}>{x.name}</button>)}</div>
       <MealPick value={c.meal} onPick={c.setMeal} />
-      <button className="primary save" disabled={!ready}>{entry ? 'Save' : `Add to ${MEAL_NAME[c.meal].toLowerCase()}`}</button>
+      <button className={`${doubt ? 'quiet' : 'primary'} save`} disabled={!ready || waiting}>{waiting ? 'Checking the values' : entry ? 'Save' : `Add to ${MEAL_NAME[c.meal].toLowerCase()}${doubt ? ' anyway' : ''}`}</button>
       <div className="add-foot">
-        <button type="button" className="link" onClick={() => c.go({ at: 'values', food, entry })}>Something wrong? Correct the values</button>
+        {!food.unchecked && <button type="button" className="link" onClick={() => c.go({ at: 'values', food, entry })}>Something wrong? Correct the values</button>}
         {entry && <Remove sure={sure} ask={() => setSure(true)} go={() => { void data.removeEntry(entry.id); c.close(); }} text="its calories" />}
       </div>
       {food.from !== 'own' && <Credit />}

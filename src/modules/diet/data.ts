@@ -2,7 +2,7 @@ import type { Write } from '../../core/backend';
 import { shortDay, today, type Day } from '../../core/dates';
 import type { Describe } from '../../core/modules';
 import { newId, store } from '../../core/store';
-import { fromOff, inGrams, MEAL_NAME, onePortion, plain, type Dish, type Entry, type Food, type Goal, type MealId, type Part } from './logic';
+import { compare, fromOff, inGrams, MEAL_NAME, onePortion, plain, type Dish, type Doubt, type Entry, type Food, type Goal, type MealId, type Part } from './logic';
 
 const MODULE = 'diet';
 export const SCHEMA = 1;
@@ -24,9 +24,9 @@ export interface Place {
 }
 const stamp = ({ day, meal }: Place) => ({ id: newId(), at: Date.now(), day, meal });
 
-export const saveFood = ({ everyday: _, ...f }: Food) => store.save([record('food', f)]);
+export const saveFood = ({ everyday: _, unchecked: __, ...f }: Food) => store.save([record('food', f)]);
 /** Adds a food, and remembers it for next time. */
-export function addFood({ everyday: _, ...f }: Food, grams: number, place: Place) {
+export function addFood({ everyday: _, unchecked: __, ...f }: Food, grams: number, place: Place) {
   const known = foodOf(f.id);
   return store.save([
     ...(known && JSON.stringify(known) === JSON.stringify(f) ? [] : [record('food', f)]),
@@ -96,4 +96,14 @@ export async function byCode(code: string): Promise<Food | null> {
 export async function searchOff(text: string): Promise<Food[]> {
   const r = await ask(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(text)}&page_size=24&fields=${FIELDS}`);
   return ((r?.hits ?? []) as Record<string, unknown>[]).flatMap((p) => fromOff(p) ?? []);
+}
+
+const compared = new Map<string, Promise<Doubt | null>>();
+/** Compares a new product with others of the same name. Without an answer there is simply nothing to say. */
+export function doubtAbout(food: Food): Promise<Doubt | null> {
+  if (!compared.has(food.id)) {
+    const words = [...new Set(`${food.name} ${food.brand ?? ''}`.toLowerCase().split(/\s+/))].join(' ');
+    compared.set(food.id, searchOff(words).then((others) => compare(food, others), () => { compared.delete(food.id); return null; }));
+  }
+  return compared.get(food.id)!;
 }
