@@ -74,6 +74,26 @@ pub fn steps_shortcut() -> Result<Code, String> {
     code(SHORTCUT)
 }
 
+/// The phone version, a web page that keeps its entries on the phone and in Google Drive.
+const PAGE: &str = "https://tarnowetzki.github.io/life-os/";
+
+#[derive(Serialize)]
+pub struct PhoneCodes {
+    page: Code,
+    address: &'static str,
+    key: Code,
+}
+
+/// The codes that put Life OS on a phone. The second one lets it into the Life OS folder.
+#[tauri::command]
+pub fn phone_codes(state: State<'_, App>, live: State<'_, Live>) -> Result<PhoneCodes, String> {
+    if !config(&state.db)?.on {
+        return Err("Sign in with Google under Sync first.".into());
+    }
+    let key = live.google().map_err(say)?.phone_key();
+    Ok(PhoneCodes { page: code(PAGE)?, address: PAGE, key: code(&key)? })
+}
+
 #[tauri::command]
 pub fn steps_view(state: State<'_, App>) -> Result<StepsView, String> {
     let notes: Notes = with(&state.db, |d| d.note("steps"))?;

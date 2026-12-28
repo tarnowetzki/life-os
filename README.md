@@ -29,6 +29,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 - `src/core` holds what modules share: storage, settings, dates, ranks and the module contract.
 - `src/modules` has one folder per module. A module only reads and writes its own records, and plugs in through `src/modules/index.ts`.
 - `src/todo` is the to-do list. It is a tool for every area, so it is not a module on the map.
+- `src/phone` is the phone version, a web page with its own copy of the entries. `log.ts` and `round.ts` follow the same rules as `db.rs` and `sync.rs`, so change them together.
 - `src/ui` has the Orbit map, panels and charts.
 
 Rank names live in `src/core/ranks.ts`.
@@ -56,6 +57,11 @@ Every update is signed with a private key kept outside this repository. **If tha
 1. Raise the version in `package.json` and `src-tauri/Cargo.toml`.
 2. Run `./release.ps1 -Notes "What changed"`.
 3. Publish the files it lists as a release tagged `v` plus the version.
+
+## The phone version
+
+`npm run build:phone` puts the page in `dist-phone`, which works from any web address with https. The laptop shows a code with the address in `src-tauri/src/steps.rs`.
+The page holds no key and no entries. A phone gets its key by scanning a code from the laptop, and keeps it in its own storage.
 
 ## License
 

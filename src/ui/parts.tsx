@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import type { Code } from '../core/backend';
 import type { RANKS } from '../core/ranks';
 
 /** A panel with lit corners and a soft light that follows the pointer. */
@@ -110,3 +111,11 @@ export function Stepper({ id, label, value, step, whole, disabled, onChange, onE
     </div>
   );
 }
+
+/** A code for a phone camera. */
+export const Square = ({ code, name }: { code: Code; name: string }) => (
+  <figure className="code">
+    <svg viewBox={`-4 -4 ${code.size + 8} ${code.size + 8}`} shapeRendering="crispEdges" role="img" aria-label={`Code: ${name}`}><path d={code.path} /></svg>
+    <figcaption>{name}</figcaption>
+  </figure>
+);

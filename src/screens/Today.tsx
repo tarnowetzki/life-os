@@ -12,10 +12,10 @@ import { TodoPanel } from '../todo/Screen';
 import { Orbit } from '../ui/Orbit';
 import { Bar, Panel, RankBadge, Tick } from '../ui/parts';
 
-export function Today({ go }: { go: (page: string) => void }) {
+/** Everything there is to show about today. */
+export function useDay() {
   const { version } = useStore();
   const now = useToday();
-  const [picked, setPicked] = useState('discipline');
   const { nodes, items, rank, openTasks } = useMemo(() => {
     const on = MODULES.filter((m) => settings.moduleOn(m.id));
     const nodes = on.map((m) => ({ ...m, ...levelFor(m.built?.xp(now) ?? 0), ring: m.built?.ring?.(now) ?? null }));
@@ -30,6 +30,12 @@ export function Today({ go }: { go: (page: string) => void }) {
   const left = items.filter((i) => !i.done).length;
   // Tasks stay out of the ring, but the day isn't over while some are open.
   const headline = left === 0 && openTasks ? `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} left today` : !items.length ? 'Nothing planned yet' : left === 0 ? 'That is everything for today' : `${left} ${left === 1 ? 'thing' : 'things'} left today`;
+  return { now, nodes, items, rank, headline };
+}
+
+export function Today({ go }: { go: (page: string) => void }) {
+  const [picked, setPicked] = useState('discipline');
+  const { now, nodes, items, rank, headline } = useDay();
   const node = nodes.find((n) => n.id === picked) ?? nodes.find((n) => n.built) ?? nodes[0];
 
   return (

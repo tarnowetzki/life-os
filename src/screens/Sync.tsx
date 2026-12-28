@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
-import { backend, type Clash, type Found, type SyncDevice, type Version } from '../core/backend';
+import { useEffect, useState, type ReactNode } from 'react';
+import { backend, type Clash, type Code, type Found, type SyncDevice, type Version } from '../core/backend';
 import { when } from '../core/dates';
 import type { Described } from '../core/modules';
 import { message, store } from '../core/store';
 import { statusText, sync } from '../core/sync';
 import { MODULES } from '../modules';
 import { describe as describeTodo, SCHEMA as TODO_SCHEMA } from '../todo/data';
-import { Dialog, Panel } from '../ui/parts';
+import { Dialog, Panel, Square } from '../ui/parts';
 
 function ago(at: number): string {
   const minutes = Math.round((Date.now() - at) / 60_000);
@@ -27,10 +27,11 @@ const Laptop = () => (
   <svg viewBox="0 0 30 22" fill="none" stroke="#7fe3d1" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M5 2H25V15H5ZM1 19H29" /></svg>
 );
 const Phone = () => (
-  <svg viewBox="0 0 30 26" fill="none" stroke="#93b3b8" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M9 2H21V24H9ZM13 20H17" /></svg>
+  <svg viewBox="0 0 30 26" fill="none" stroke="#7fe3d1" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M9 2H21V24H9ZM13 20H17" /></svg>
 );
 
 type Open =
+  | { is: 'phone' }
   | { is: 'browser' }
   | { is: 'name'; found: Found }
   | { is: 'copy'; second: boolean; done: boolean }
@@ -132,7 +133,7 @@ export function SyncPanel({ refreshBackups }: { refreshBackups: () => void }) {
       <div>
         {v.devices.map((d) => (
           <div className="device" key={d.id}>
-            <Laptop />
+            {d.phone ? <Phone /> : <Laptop />}
             <div className="grow">
               <b>{d.name}</b>
               <small>{d.me ? 'This computer' : d.synced ? `Synced ${ago(d.synced)}` : 'Not synced yet'}{d.skip.length ? `. Keeps ${MODULES.length - d.skip.length} of ${MODULES.length} modules` : ''}</small>
@@ -140,16 +141,17 @@ export function SyncPanel({ refreshBackups }: { refreshBackups: () => void }) {
             <button className="link" aria-label={`Manage ${d.name}`} onClick={() => setOpen({ is: 'device', device: d })}>Manage</button>
           </div>
         ))}
-        <div className="device"><Phone /><div className="grow"><b className="muted">Your iPhone</b><small>Joins this list once the phone version is built</small></div></div>
       </div>
       <div className="panel-foot">
         <button className="primary" disabled={v.status === 'syncing' || v.status === 'signin'} onClick={() => void syncNow()}>Sync now</button>
+        <button className="quiet" onClick={() => setOpen({ is: 'phone' })}>Add a phone</button>
         <button className="quiet" onClick={() => setOpen({ is: 'older' })}>Older versions{v.older.length ? ` (${v.older.length})` : ''}</button>
         <button className="quiet" onClick={() => setOpen({ is: 'options' })}>Options</button>
         <span aria-live="polite">{note}</span>
       </div>
       {open?.is === 'browser' && <BrowserStep close={close} />}
       {open?.is === 'copy' && <CopyStep second={open.second} done={open.done} close={close} />}
+      {open?.is === 'phone' && <AddPhone close={close} />}
       {open?.is === 'older' && <Older clashes={v.older} names={v.names} close={close} />}
       {open?.is === 'options' && (
         <Dialog title="Sync options" onClose={close}>
@@ -163,6 +165,28 @@ export function SyncPanel({ refreshBackups }: { refreshBackups: () => void }) {
       )}
       {open?.is === 'device' && <Device device={open.device} close={close} attempt={attempt} say={setNote} />}
     </Panel>
+  );
+}
+
+function AddPhone({ close }: { close: () => void }) {
+  const [codes, setCodes] = useState<{ page: Code; key: Code; address: string } | null>(null);
+  const [second, setSecond] = useState(false);
+  const [problem, setProblem] = useState('');
+  useEffect(() => { backend.phoneCodes().then(setCodes, (e) => setProblem(message(e))); }, []);
+  const step = (text: ReactNode, code: Code, name: string) => <>{text}<Square code={code} name={name} /></>;
+  return (
+    <Dialog title="Add a phone" big onClose={close}>
+      <p className="muted">Step {second ? 2 : 1} of 2</p>
+      {problem && <div className="notice" role="status"><p>{problem}</p></div>}
+      {codes && (second
+        ? step(<><p>In Life OS on your phone, tap Scan the code and point it here.</p><p className="muted small">This key can read and change your Life OS entries, but nothing else in your Google Drive. Never share it or a picture of it.</p></>, codes.key, 'The key for your phone')
+        : step(<><p>Scan this with your phone's camera and open the page. Then add it to your Home Screen, and open it from there.</p><p className="muted small">In Safari, tap the Share button and choose Add to Home Screen.</p></>, codes.page, codes.address))}
+      <div className="form-foot">
+        {second
+          ? <><button className="primary" onClick={close}>Done</button><button className="quiet" onClick={() => setSecond(false)}>Back</button></>
+          : <><button className="primary" disabled={!codes} onClick={() => setSecond(true)}>Next</button><button className="quiet" onClick={close}>Cancel</button></>}
+      </div>
+    </Dialog>
   );
 }
 

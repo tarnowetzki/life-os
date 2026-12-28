@@ -41,6 +41,7 @@
 .exercise-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 18px; font-weight: 600; }
 .flag { color: var(--accent); font-weight: 600; text-align: right; }
 .dots { display: flex; flex-wrap: wrap; gap: 6px; max-width: 74px; }
+.tally { display: none; }
 .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--track); transition: background 0.25s; }
 .dots i.on { background: var(--accent); }
 .exercise-add { padding: 16px 8px 0; }

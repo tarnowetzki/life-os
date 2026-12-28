@@ -9,3 +9,4 @@ src-tauri/gen/
 .env*
 .claude/
 release/
+dist-phone/

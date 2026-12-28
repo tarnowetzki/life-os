@@ -231,6 +231,8 @@ struct Shown {
     me: bool,
     synced: i64,
     skip: Vec<String>,
+    /// It runs the phone version.
+    phone: bool,
 }
 
 #[derive(Serialize)]
@@ -268,10 +270,12 @@ pub fn sync_view(state: State<'_, App>, live: State<'_, Live>) -> Result<View, S
         me: true,
         synced: c.last,
         skip: c.skip.clone(),
+        phone: false,
     }];
     for d in c.devices(&me) {
         names.insert(d.id.clone(), d.name.clone());
-        devices.push(Shown { id: d.id, name: d.name, me: false, synced: d.synced, skip: d.skip });
+        let phone = d.app.starts_with("phone");
+        devices.push(Shown { id: d.id, name: d.name, me: false, synced: d.synced, skip: d.skip, phone });
     }
     for id in c.was.iter().chain([&me]) {
         names.insert(id.clone(), c.name.clone());

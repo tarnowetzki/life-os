@@ -33,7 +33,8 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see, past
   kinds: ReactNode;
   picked: string | null; onPick: (id: string | null) => void;
   finished: Finished | null; onFinished: (f: Finished | null) => void;
-  see: (exercise: string) => void;
+  /** Left out where there is no Progress screen. */
+  see?: (exercise: string) => void;
   /** Set when this isn't the workout of today, but one from the calendar. */
   past?: data.Edit; onDone?: () => void;
 }) {
@@ -163,6 +164,7 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see, past
                     <span className="muted">{all ? setsText(done, e) : last ? `${past ? 'Time before' : 'Last time'} ${setsText(last, e)}` : 'New exercise'}</span>
                   </span>
                   <span className="flag">{flag}</span>
+                  <span className="tally">{done.length} of {row.sets.length}</span>
                   <span className="dots">{row.sets.map((s, j) => <i key={j} className={s.ok ? 'on' : ''} />)}</span>
                 </button>
                 {isOpen && (
@@ -197,7 +199,7 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see, past
                           {row.sets.length > 1 && <button className="link" onClick={() => edit((r) => r[i].sets.pop())}>Remove a set</button>}
                         </>
                       )}
-                      <button className="link push" onClick={() => see(e.id)}>See progress</button>
+                      {see && <button className="link push" onClick={() => see(e.id)}>See progress</button>}
                     </div>
                   </div>
                 )}
@@ -280,7 +282,7 @@ function news(session: Session): string[] {
   });
 }
 
-function Summary({ session, undo, see }: { session: Session; undo: () => void; see: (e: string) => void }) {
+function Summary({ session, undo, see }: { session: Session; undo: () => void; see?: (e: string) => void }) {
   const sets = session.exercises.flatMap((x) => x.sets);
   const kilos = total(sets);
   const first = data.days().get(session.day)?.length === 1;
@@ -289,7 +291,7 @@ function Summary({ session, undo, see }: { session: Session; undo: () => void; s
       <p role="status">{[count(sets.length, 'set'), kilos ? `${big(kilos)} kg lifted` : '', first ? `+${TUNING.xpPerDay} XP` : ''].filter(Boolean).join(', ')}</p>
       {news(session).map((t) => <div className="news" key={t}><i aria-hidden="true">◆</i><span>{t}</span></div>)}
       <div className="row">
-        <button className="primary grow" onClick={() => see(session.exercises[0].exercise)}>See your progress</button>
+        {see && <button className="primary grow" onClick={() => see(session.exercises[0].exercise)}>See your progress</button>}
         <button className="link" onClick={undo}>Undo</button>
       </div>
     </Panel>

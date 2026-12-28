@@ -47,7 +47,7 @@ function speed(name: string, minutes: number, km: number): string {
 }
 
 export function Activity({ kinds, kind, form: f, onForm, overview, past: edit }: {
-  kinds: ReactNode; kind: 'cardio' | 'sport'; form: Form; onForm: (f: Form) => void; overview: () => void;
+  kinds: ReactNode; kind: 'cardio' | 'sport'; form: Form; onForm: (f: Form) => void; overview?: () => void;
   /** Set when this comes from the calendar. Saving then goes straight back to it. */
   past?: data.Edit;
 }) {
@@ -93,7 +93,7 @@ export function Activity({ kinds, kind, form: f, onForm, overview, past: edit }:
       ...(km ? { km } : {}),
       ...(cardio && f.style === 'intervals' ? { intervals: { rounds: num(f.rounds), hard: num(f.hard), easy: num(f.easy) } } : {}),
     }, old);
-    if (edit) return overview();
+    if (edit) return overview?.();
     onForm({ ...f, query: null, saved: id });
   };
   const undo = () => {
@@ -165,7 +165,7 @@ export function Activity({ kinds, kind, form: f, onForm, overview, past: edit }:
           <Panel title="Saved">
             <p role="status">{f.name}, {f1(saved.minutes)} min{saved.km ? `, ${f1(saved.km)} km` : ''}{data.days().get(saved.day)?.length === 1 ? `, +${TUNING.xpPerDay} XP` : ''}</p>
             <div className="row">
-              <button className="primary grow" onClick={overview}>See your overview</button>
+              {overview && <button className="primary grow" onClick={overview}>See your overview</button>}
               <button className="link" onClick={undo}>Undo</button>
             </div>
           </Panel>

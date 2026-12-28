@@ -1,18 +1,21 @@
 {
   "name": "life-os",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "test": "vitest run",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "build:phone": "tsc && vite build -c vite.phone.config.ts",
+    "dev:phone": "vite -c vite.phone.config.ts --host 127.0.0.1 --port 1421"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",
     "@fontsource-variable/oxanium": "^6.0.0",
     "@tauri-apps/api": "^2.13.0",
+    "jsqr": "^1.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

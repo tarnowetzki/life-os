@@ -55,18 +55,7 @@ export function Screen() {
     setExercise(id);
     setTab('progress');
   };
-  const about = (k: Kind) => {
-    if (k === 'weights') {
-      const next = nextWorkout(data.split(), data.sessions(), now)?.workout.name ?? 'rest';
-      const done = data.sessions().findLast((s) => s.day === now);
-      return done ? `Saved today: ${done.name}` : `Next: ${next}`;
-    }
-    const last = data.lastOf(k);
-    if (!last) return 'Nothing logged yet';
-    return last.day === now ? `Saved today: ${last.name}` : `Last: ${last.name}, ${last.km ? `${f1(last.km)} km` : `${f1(last.minutes)} min`}`;
-  };
-
-  const kinds = <Kinds value={kind} onPick={setKind} about={about} />;
+  const kinds = <Kinds value={kind} onPick={setKind} about={(k) => about(k, now)} />;
 
   return (
     <div className="gym">
@@ -85,7 +74,19 @@ export function Screen() {
   );
 }
 
-const Kinds = ({ value, onPick, about }: { value: Kind; onPick: (k: Kind) => void; about: (k: Kind) => string }) => (
+/** The last thing done of each kind, or what comes next. */
+export function about(k: Kind, now: Day) {
+  if (k === 'weights') {
+    const next = nextWorkout(data.split(), data.sessions(), now)?.workout.name ?? 'rest';
+    const done = data.sessions().findLast((s) => s.day === now);
+    return done ? `Saved today: ${done.name}` : `Next: ${next}`;
+  }
+  const last = data.lastOf(k);
+  if (!last) return 'Nothing logged yet';
+  return last.day === now ? `Saved today: ${last.name}` : `Last: ${last.name}, ${last.km ? `${f1(last.km)} km` : `${f1(last.minutes)} min`}`;
+}
+
+export const Kinds = ({ value, onPick, about }: { value: Kind; onPick: (k: Kind) => void; about: (k: Kind) => string }) => (
   <div className="cards">
     {(Object.keys(KINDS) as Kind[]).map((k) => (
       <button key={k} className="card" aria-pressed={k === value} onClick={() => onPick(k)}><i style={{ background: KINDS[k].colour }} /><span><b>{KINDS[k].name}</b><small>{about(k)}</small></span></button>

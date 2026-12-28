@@ -1,0 +1,73 @@
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+body { background: var(--ground); -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+/* iOS zooms in on anything smaller. */
+input, textarea { font-size: 16px; }
+#root, .phone { min-height: 100%; }
+.phone { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 104px); display: flex; flex-direction: column; gap: 14px; }
+.phone::before { content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(420px 420px at 50% 36%, #0d2a30, var(--ground) 80%); }
+.phone main { gap: 14px; }
+.phone .panel { padding: 14px 16px; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; min-height: 50px; }
+.top h1 { font: 500 28px/1.15 var(--display); }
+.top .sync-tab { padding: 0 0 0 10px; white-space: nowrap; }
+
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; flex-wrap: nowrap; gap: 6px; padding: 8px max(14px, calc(50vw - 266px)) calc(env(safe-area-inset-bottom) + 8px); background: #0a1b20; border-top: 1px solid var(--track); }
+.tabs button { flex: 1; min-height: 48px; border-radius: 24px; font-weight: 600; color: var(--muted); }
+.tabs button[aria-current] { background: var(--accent); color: var(--ink); }
+
+.mini { display: block; width: 100%; }
+.mini text { text-anchor: middle; fill: var(--text); }
+.mini .level { font: 500 17px var(--display); }
+.mini .label { font: 600 14px 'Manrope Variable', sans-serif; }
+.mini .count { font: 500 40px var(--display); }
+.mini .fill { transition: stroke-dasharray 1s cubic-bezier(0.2, 0.9, 0.2, 1); }
+.phone .rank-line { flex-direction: row; align-items: center; padding: 8px 16px; }
+.phone .list { padding: 4px 6px; }
+.phone .item { padding: 6px 10px; }
+.phone .item:hover { background: none; transform: none; }
+.phone .list .item + .item { border-top: 1px solid var(--track); border-radius: 0; }
+.phone .panel .empty { padding: 10px; }
+
+.phone .quick { position: relative; }
+.phone .quick > input { min-height: 54px; padding: 0 60px 0 18px; border: 1.5px solid #2d5058; border-radius: 27px; }
+.phone .quick > .round { position: absolute; top: 5px; right: 5px; background: var(--accent); color: var(--ink); font-size: 24px; }
+.phone section > .section-head { padding: 0 10px 4px; }
+.phone .section-head h2 { font: 600 18px var(--display); color: var(--text); }
+.phone .habit { gap: 0; }
+.phone .steps { margin-left: 24px; }
+
+.phone .gym, .phone .gym-main { display: contents; }
+.phone .gym-side { flex: none; gap: 14px; }
+/* The live chart and the drawing of the body are for bigger screens. */
+.phone .gym-side > .panel:has(.live), .phone .gym-side > .panel:has(.body-map) { display: none; }
+.phone .page-title { font-size: 24px; }
+.phone .exercises { background: none; padding: 0; gap: 10px; }
+.phone .exercise { border: 0; border-radius: 6px; padding: 6px 8px; background: var(--panel); }
+.phone .exercise-head:hover { background: none; }
+.phone .exercise .trend, .phone .dots { display: none; }
+.phone .tally { display: inline; color: var(--muted); white-space: nowrap; }
+.phone .flag { font-size: 14px; }
+.phone .sets { padding: 4px 4px 8px; }
+.phone .set { grid-template-columns: 40px minmax(0, 1.15fr) minmax(0, 1fr) 48px; gap: 8px; font-size: 14px; }
+.phone .set > :nth-child(4) { display: none; }
+.phone .num { height: 52px; }
+.phone .num button { width: 34px; height: 48px; }
+.phone .num input { font-size: 18px; }
+.phone .advice { flex-wrap: wrap; font-size: 15px; }
+.phone .exercise-add { padding: 0; }
+.phone .gym-side .primary { min-height: 54px; }
+.phone .card { flex-basis: 100%; }
+
+.connect { min-height: 100vh; max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 24px); justify-content: center; gap: 16px; }
+.connect h1 { font: 500 32px/1.15 var(--display); }
+.connect .primary { min-height: 54px; }
+.finder { position: relative; aspect-ratio: 1; max-height: 44vh; border-radius: 12px; overflow: hidden; background: #0a1b20; display: grid; place-items: center; }
+.finder svg { position: absolute; width: 62%; }
+.finder video { width: 100%; height: 100%; object-fit: cover; }
+.photo { align-items: center; justify-content: center; }
+.photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.photo:focus-within { outline: 2px solid #fff; }
+.phone .list:last-child { flex: none; }
+.phone .sets .row { gap: 0; }
+.phone .sets .quiet { padding: 0 14px; }
+.phone .sets .row button { font-size: 15px; }

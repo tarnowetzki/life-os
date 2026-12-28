@@ -34,6 +34,7 @@ export interface SyncDevice {
   synced: number;
   /** Modules it does not keep. */
   skip: string[];
+  phone: boolean;
 }
 export interface Version {
   /** Null means deleted. */
@@ -113,6 +114,8 @@ export interface Backend {
   stepsShortcut(): Promise<Code>;
   /** The key is as good as a password for Life OS's files, so only show it when asked. */
   stepsCodes(): Promise<{ key: Code; address: Code }>;
+  /** For the phone version: where to find it, and the key it needs. */
+  phoneCodes(): Promise<{ page: Code; key: Code; address: string }>;
   stepsRead(): Promise<{ text: string; written: number; md5: string } | null>;
   stepsSaved(md5: string, written: number): Promise<void>;
   /** `changed` means that entries may have changed too, not just the status. */
@@ -143,6 +146,7 @@ const app: Backend = {
   stepsRead: () => invoke('steps_read'),
   stepsShortcut: () => invoke('steps_shortcut'),
   stepsCodes: () => invoke('steps_codes'),
+  phoneCodes: () => invoke('phone_codes'),
   stepsSaved: (md5, written) => invoke('steps_saved', { md5, written }),
   onSync: (fn) => listen<boolean>('sync', (e) => fn(e.payload)),
 };
@@ -185,10 +189,13 @@ function browser(): Backend {
     stepsView: async () => ({ on: false, started: false, last: 0 }),
     stepsShortcut: only,
     stepsCodes: only,
+    phoneCodes: only,
     stepsRead: async () => null,
     stepsSaved: only,
     onSync: async () => () => {},
   };
 }
 
-export const backend: Backend = isTauri() ? app : browser();
+export let backend: Backend = isTauri() ? app : browser();
+/** The phone version brings its own. */
+export const setBackend = (b: Backend) => { backend = b; };

@@ -5,7 +5,7 @@ import { settings } from '../core/settings';
 import { daySteps, importSteps, refreshSteps, steps } from '../core/steps';
 import { message } from '../core/store';
 import { sync } from '../core/sync';
-import { Dialog, Panel, Tick } from '../ui/parts';
+import { Dialog, Panel, Square, Tick } from '../ui/parts';
 
 const n = (v: number) => v.toLocaleString('en-GB');
 
@@ -51,13 +51,6 @@ function Setup({ close }: { close: () => void }) {
     </Dialog>
   );
 }
-
-const Square = ({ code, name }: { code: Code; name: string }) => (
-  <figure className="code">
-    <svg viewBox={`-4 -4 ${code.size + 8} ${code.size + 8}`} shapeRendering="crispEdges" role="img" aria-label={`Code: ${name}`}><path d={code.path} /></svg>
-    <figcaption>{name}</figcaption>
-  </figure>
-);
 
 function Shortcut({ next, close }: { next: () => void; close: () => void }) {
   const [code, setCode] = useState<Code | null>(null);

@@ -83,7 +83,7 @@ export function TodoPanel({ open }: { open: () => void }) {
   );
 }
 
-const Section = ({ title, side, children }: { title: string; side?: React.ReactNode; children: React.ReactNode }) => (
+export const Section = ({ title, side, children }: { title: string; side?: React.ReactNode; children: React.ReactNode }) => (
   <section aria-label={title}>
     <header className="section-head"><h2>{title}</h2><span>{side}</span></header>
     {children}
@@ -102,7 +102,7 @@ function Item({ task: t, lists, now }: { task: Task; lists: List[]; now: Day }) 
   );
 }
 
-function Row({ task: t, lists, now, steps, edit }: { task: Task; lists: List[]; now: Day; steps: boolean; edit: () => void }) {
+export function Row({ task: t, lists, now, steps, edit }: { task: Task; lists: List[]; now: Day; steps: boolean; edit: () => void }) {
   return (
     <>
       <div className="habit">
@@ -127,7 +127,7 @@ const ListButton = ({ name, colour, count, on, pick }: { name: string; colour: s
 );
 
 /** Type and press Enter. The buttons below only matter when you want more than that. */
-function QuickAdd({ lists, list, now }: { lists: List[]; list?: string; now: Day }) {
+export function QuickAdd({ lists, list, now, phone }: { lists: List[]; list?: string; now: Day; phone?: boolean }) {
   const fresh = (l: string): Draft => ({ name: '', list: l, due: now });
   const [draft, setDraft] = useState(() => fresh(list ?? lists[0].id));
   const [part, setPart] = useState<'date' | 'list' | 'repeat' | 'more' | null>(null);
@@ -151,14 +151,15 @@ function QuickAdd({ lists, list, now }: { lists: List[]; list?: string; now: Day
   );
   return (
     <form className="quick" onSubmit={submit}>
-      <input autoFocus maxLength={200} aria-label="New task" value={draft.name} onChange={(e) => change({ name: e.target.value })} placeholder="Add a task and press Enter" />
-      <div className="choices">
+      <input autoFocus={!phone} enterKeyHint="done" maxLength={200} aria-label="New task" value={draft.name} onChange={(e) => change({ name: e.target.value })} placeholder={phone ? 'Add a task' : 'Add a task and press Enter'} />
+      {phone && <button className="round" aria-label="Add task" disabled={!draft.name.trim()}>+</button>}
+      {(!phone || draft.name || part) && <div className="choices">
         {chip('date', draft.due ? dateText(draft.due, now) : 'No date', draft.due !== now)}
         {chip('list', chosen.name)}
         <button type="button" aria-pressed={!!draft.high} onClick={() => change({ high: !draft.high })}>{draft.high ? 'High priority' : 'Priority'}</button>
         {chip('repeat', draft.repeat ? `Every ${draft.repeat.every}` : 'Repeat', !!draft.repeat)}
         {chip('more', 'Notes and steps', !!draft.notes || !!draft.steps?.length)}
-      </div>
+      </div>}
       {part && (
         <div className="quick-part">
           {part === 'date' && <DateField draft={draft} change={change} now={now} />}
@@ -229,7 +230,7 @@ function MoreFields({ draft, change }: { draft: Draft; change: Change }) {
   );
 }
 
-function TaskForm({ task, lists, now, onClose }: { task: Task; lists: List[]; now: Day; onClose: () => void }) {
+export function TaskForm({ task, lists, now, onClose }: { task: Task; lists: List[]; now: Day; onClose: () => void }) {
   const [draft, setDraft] = useState<Draft>({ ...task, list: data.listOf(task, lists).id });
   const [sure, setSure] = useState(false);
   const change: Change = (more) => setDraft((d) => ({ ...d, ...more }));

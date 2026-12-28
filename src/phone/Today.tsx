@@ -1,0 +1,75 @@
+import type { ReactNode } from 'react';
+import { longDay } from '../core/dates';
+import { GROUP_COLOUR } from '../core/modules';
+import { useDay } from '../screens/Today';
+import { Panel, RankBadge, Tick } from '../ui/parts';
+
+type Day = ReturnType<typeof useDay>;
+
+export function Today({ light, go }: { light: ReactNode; go: (page: 'today' | 'todo' | 'gym') => void }) {
+  const { now, nodes, items, rank, headline } = useDay();
+  return (
+    <>
+      <header className="top"><div><small>{longDay(now)}</small><h1>{headline}</h1></div>{light}</header>
+      <Ring nodes={nodes} items={items} rank={rank} />
+      <Panel className="rank-line"><RankBadge metal={rank.metal} size={34} /><b className="grow">{rank.name}</b><small>{rank.toNext}</small></Panel>
+      <Panel className="list">
+        {items.length === 0 && <p className="empty">Nothing planned for today. Add habits in Discipline on your laptop, and they show up here on the days they're due.</p>}
+        {items.map((i) => (
+          <button key={`${i.module}/${i.key}`} className="item" aria-pressed={i.done} onClick={i.toggle ?? (() => go(i.module === 'gym' ? 'gym' : 'today'))}>
+            <Tick on={i.done} colour={i.colour} />
+            <span className="grow"><b>{i.name}</b><small>{i.note}</small></span>
+            {!i.toggle && !i.done ? <span className="start">Start</span> : i.xp > 0 && <span className="figure">+{i.xp} XP</span>}
+          </button>
+        ))}
+      </Panel>
+    </>
+  );
+}
+
+const C = { x: 179, y: 133 };
+const at = (turn: number, r: number) => {
+  const a = turn * 2 * Math.PI - Math.PI / 2;
+  return `${(C.x + r * Math.cos(a)).toFixed(1)} ${(C.y + r * Math.sin(a)).toFixed(1)}`;
+};
+function part(i: number, n: number) {
+  if (n === 1) return `M${at(0, 62)}A62 62 0 1 1 ${at(0.9999, 62)}`;
+  const gap = Math.min(0.036, 0.4 / n);
+  const [from, to] = [i / n + gap / 2, (i + 1) / n - gap / 2];
+  return `M${at(from, 62)}A62 62 0 ${to - from > 0.5 ? 1 : 0} 1 ${at(to, 62)}`;
+}
+
+/** Today's ring, with the modules that are ready on both sides of it. */
+function Ring({ nodes, items, rank }: Pick<Day, 'nodes' | 'items' | 'rank'>) {
+  const ready = nodes.filter((n) => n.built);
+  const rows = Math.ceil(ready.length / 2);
+  const done = items.filter((i) => i.done).length;
+  const spot = (i: number) => ({ x: i % 2 ? 312 : 46, y: rows < 2 ? C.y : 50 + Math.floor(i / 2) * (148 / (rows - 1)) });
+  return (
+    <svg className="mini" viewBox="0 0 358 262" role="img" aria-label={`${items.length ? `${done} of ${items.length} done today` : 'Nothing to do today'}. ${ready.map((n) => `${n.name}, level ${n.level}`).join('. ')}`}>
+      <ellipse cx={C.x} cy={C.y} rx="140" ry="98" fill="none" stroke="#1c3b42" />
+      {ready.map((n, i) => {
+        const { x, y } = spot(i);
+        const colour = GROUP_COLOUR[n.group];
+        return (
+          <g key={n.id}>
+            <path d={`M${C.x} ${C.y}L${x} ${y}`} stroke={colour} strokeWidth="1.5" opacity=".5" />
+            <circle cx={x} cy={y} r="26" fill="#061216" />
+            <circle cx={x} cy={y} r="22" fill="none" stroke="#1f3c43" strokeWidth="5" />
+            <circle className="fill" cx={x} cy={y} r="22" fill="none" stroke={colour} strokeWidth="5" pathLength={100} strokeDasharray={`${n.ring ?? n.percent} 100`} transform={`rotate(-90 ${x} ${y})`} />
+            <text x={x} y={y + 6} className="level">{n.level}</text>
+            <text x={x} y={y + 43} className="label">{n.name}</text>
+          </g>
+        );
+      })}
+      <circle cx={C.x} cy={C.y} r="80" fill="#061216" />
+      <circle cx={C.x} cy={C.y} r="77" fill="none" stroke="#1f3c43" strokeWidth="3" />
+      <circle className="fill" cx={C.x} cy={C.y} r="77" fill="none" stroke={rank.metal.light} strokeWidth="3" pathLength={100} strokeDasharray={`${rank.percent} 100`} transform={`rotate(-90 ${C.x} ${C.y})`} />
+      {(items.length ? items : [null]).map((i, k) => (
+        <path key={i ? `${i.module}/${i.key}` : 'none'} className="part" d={part(k, items.length || 1)} fill="none" strokeLinecap="round" stroke={i?.done ? '#7fe3d1' : '#1f3c43'} strokeWidth={i?.done ? 9 : 6} />
+      ))}
+      <text x={C.x} y="142" className="count">{done}</text>
+      <text x={C.x} y="163" className="label">{items.length ? `of ${items.length} done` : 'done today'}</text>
+    </svg>
+  );
+}
