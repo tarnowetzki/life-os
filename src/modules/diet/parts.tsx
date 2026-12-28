@@ -229,7 +229,7 @@ function Check({ food, doubt, looking, use, type }: { food: Food; doubt: Doubt |
           : <p><b>{n(food.kcal)} kcal in 100 g.</b> Does that match the package?{looking && ' Comparing it with similar products.'}</p>}
       <div className="row">
         {doubt && <button type="button" className="primary" onClick={() => use({ ...food, unchecked: undefined, kcal: doubt.usual.kcal, protein: doubt.usual.protein, carbs: doubt.usual.carbs, fat: doubt.usual.fat })}>Use {n(doubt.usual.kcal)} kcal</button>}
-        <button type="button" className={wrong ? 'quiet' : 'link'} onClick={type}>{wrong ? 'Type in the package' : 'No, correct it'}</button>
+        <button type="button" className={wrong ? 'quiet' : 'link'} onClick={type}>{wrong ? 'Type it in myself' : 'No, correct it'}</button>
       </div>
     </div>
   );
