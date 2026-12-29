@@ -4,6 +4,7 @@ import { discipline } from './discipline';
 import { gym } from './gym';
 import { money } from './money';
 import { mood } from './mood';
+import { reading } from './reading';
 import { sleep } from './sleep';
 import { stats } from './stats';
 import { steps } from './steps';
@@ -16,7 +17,7 @@ export const MODULES: LifeModule[] = [
   { id: 'sleep', name: 'Sleep', group: 'body', x: 398, y: 605, about: 'Hours, quality and steady bedtimes', built: sleep },
   { id: 'stats', name: 'Body stats', group: 'body', x: 78, y: 451, parent: 'gym', about: 'Body weight over time', built: stats },
   { id: 'steps', name: 'Steps', group: 'body', x: 100, y: 592, parent: 'stats', about: 'Steps from your iPhone and a daily goal', built: steps },
-  { id: 'reading', name: 'Reading', group: 'mind', x: 598, y: 213, about: 'Books, pages, minutes and audiobooks' },
+  { id: 'reading', name: 'Reading', group: 'mind', x: 598, y: 213, about: 'Books, pages, minutes and audiobooks', built: reading },
   { id: 'learning', name: 'Learning', group: 'mind', x: 741, y: 327, about: 'Courses and skills' },
   { id: 'mood', name: 'Mood', group: 'self', x: 259, y: 327, about: 'Mood, energy and stress', built: mood },
   { id: 'meditation', name: 'Meditation', group: 'self', x: 256, y: 136, parent: 'mood', about: 'Meditation minutes and a journal' },
