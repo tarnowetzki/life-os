@@ -23,7 +23,7 @@ export function Today({ light, go, fillNight, ask, log }: { light: ReactNode; go
       <Panel className="list">
         {items.length === 0 && <p className="empty">Nothing planned for today. Add habits in Discipline on your laptop, and they show up here on the days they're due.</p>}
         {items.map((i) => (
-          <button key={`${i.module}/${i.key}`} className="item" aria-pressed={i.done} onClick={i.toggle ?? (() => go(i.module === 'gym' ? 'gym' : 'today'))}>
+          <button key={`${i.module}/${i.key}`} className="item" aria-pressed={i.done} onClick={i.toggle ?? (() => go(i.module === 'gym' || i.module === 'money' ? i.module : 'today'))}>
             <Tick on={i.done} colour={i.colour} />
             <span className="grow"><b>{i.name}</b><small>{i.note}</small></span>
             {!i.toggle && !i.done ? <span className="start">Start</span> : i.xp > 0 && <span className="figure">+{i.xp} XP</span>}
@@ -61,7 +61,7 @@ function Ring({ nodes, items, rank, go }: Pick<Day, 'nodes' | 'items' | 'rank'> 
         const { x, y } = spot(i);
         const colour = GROUP_COLOUR[n.group];
         return (
-          <g key={n.id} {...(['sleep', 'gym', 'diet', 'mood'].includes(n.id) && { role: 'button', tabIndex: 0, 'aria-label': `Open ${n.name}`, onClick: () => go(n.id as Page), onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && go(n.id as Page) })}>
+          <g key={n.id} {...(['sleep', 'gym', 'diet', 'mood', 'money'].includes(n.id) && { role: 'button', tabIndex: 0, 'aria-label': `Open ${n.name}`, onClick: () => go(n.id as Page), onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && go(n.id as Page) })}>
             <rect x={x - 46} y={y - 28} width="92" height="76" fill="transparent" />
             <path d={`M${C.x} ${C.y}L${x} ${y}`} stroke={colour} strokeWidth="1.5" opacity=".5" />
             <circle cx={x} cy={y} r="26" fill="#061216" />
