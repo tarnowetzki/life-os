@@ -1,8 +1,8 @@
 import { inMonth, type Entry, type Month } from './logic';
 
-/** Everything put aside up to the end of a month: what there was at the start, and what was invested since. */
-export const saved = (all: Entry[], start: number, m: Month) =>
-  start + all.filter((e) => !e.skipped && e.side === 'invested' && e.day.slice(0, 7) <= m).reduce((n, e) => n + e.cents, 0);
+/** Everything put aside up to the end of a month: what there was at the start, what was invested since, and what was moved to savings. */
+export const saved = (all: Entry[], start: number, m: Month, savings = 0) =>
+  start + savings + all.filter((e) => !e.skipped && e.side === 'invested' && e.day.slice(0, 7) <= m).reduce((n, e) => n + e.cents, 0);
 
 const MOST_BARS = 40;
 /** Bars of 1,000 euro, or of the next round size once there would be too many. */

@@ -6,6 +6,8 @@ import { startSync, statusText, sync } from './core/sync';
 import { useUpdate } from './core/useUpdate';
 import { Goals } from './goals/Goals';
 import { MODULES } from './modules';
+import { focusOpen, startFocus, Timer } from './modules/deepwork/Timer';
+import { timer } from './modules/deepwork/data';
 import { Settings } from './screens/Settings';
 import { StatusLight } from './screens/Sync';
 import { Today, useDay } from './screens/Today';
@@ -61,8 +63,8 @@ export function App() {
   );
 
   return (
-    <div className={`app ${settings.effects() ? '' : 'calm'}`}>
-      <Sky moving={settings.effects()} />
+    <div className={`app ${settings.effects() ? '' : 'calm'} ${focusOpen() ? 'deep' : ''}`}>
+      <Sky moving={settings.effects()} bright={focusOpen()} />
       <nav aria-label="Sections">
         <span className="logo">Life OS</span>
         {tab('today', 'Today')}
@@ -71,11 +73,12 @@ export function App() {
         {tabs.map((m) => tab(m.id, m.name))}
         <span className="grow" />
         <button className="find" onClick={() => setSearching(true)}>Search <kbd>Ctrl K</kbd></button>
+        {!timer() && settings.moduleOn('deepwork') && <button className="primary nav-focus" onClick={() => void startFocus(50)}>Start focus</button>}
         {updater.state.step === 'available' && page !== 'settings' && (
           <button className="link" onClick={() => setPage('settings')}>Version {updater.state.info.version} is ready</button>
         )}
         {sync.view.on && (
-          <button className="sync-tab" onClick={() => setPage('settings')}><StatusLight />{statusText(sync.view)}</button>
+          <button className="sync-tab" aria-label={statusText(sync.view)} title={statusText(sync.view)} onClick={() => setPage('settings')}><StatusLight /><span className="sync-word">{statusText(sync.view)}</span></button>
         )}
         {tab('settings', 'Settings')}
       </nav>
@@ -83,8 +86,9 @@ export function App() {
         <div className="alert" role="alert"><span className="grow">{store.error}</span><button className="link" onClick={() => store.fail(null)}>Close</button></div>
       )}
       <main key={page}>
-        {Screen ? <><h1 className="hidden">{open.name}</h1><Screen /></> : page === 'todo' ? <><h1 className="hidden">To do</h1><Todo /></> : page.startsWith('goals') ? <><h1 className="hidden">Goals</h1><Goals adding={page === 'goals/new'} /></> : page === 'settings' ? <><h1 className="hidden">Settings</h1><Settings updater={updater} /></> : <Today go={go} />}
+        {Screen ? <><h1 className="hidden">{open.name}</h1><Screen /></> : page === 'todo' ? <><h1 className="hidden">To do</h1><Todo /></> : page.startsWith('goals') ? <><h1 className="hidden">Goals</h1><Goals adding={page === 'goals/new'} /></> : page === 'settings' ? <><h1 className="hidden">Settings</h1><Settings updater={updater} /></> : <Today go={go} first={page.split('/')[1] as 'plan' | 'block' | undefined} />}
       </main>
+      <Timer say={setSaid} />
       {searching && <Finder tabs={tabs} go={go} close={() => setSearching(false)} say={setSaid} />}
       {said && <div className="said" role="status">{said}</div>}
     </div>

@@ -11,6 +11,7 @@ import { reached } from '../goals/logic';
 import { MODULES } from '../modules';
 import { allXp, waterOn } from '../modules/others';
 import { Water } from '../modules/water/Water';
+import { DayLine } from '../plan/Plan';
 import { tasks } from '../todo/data';
 import { groups } from '../todo/logic';
 import { TodoPanel } from '../todo/Screen';
@@ -38,13 +39,14 @@ export function useDay() {
   return { now, nodes, items, rank, headline };
 }
 
-export function Today({ go }: { go: (page: string) => void }) {
+export function Today({ go, first }: { go: (page: string) => void; first?: 'plan' | 'block' }) {
   const [picked, setPicked] = useState('discipline');
   const { now, nodes, items, rank, headline } = useDay();
   const node = nodes.find((n) => n.id === picked) ?? nodes.find((n) => n.built) ?? nodes[0];
 
   return (
     <div className="today">
+      <DayLine now={now} first={first} />
       <div className="map">
         <header className="headline"><h1>{headline}</h1><span className="muted">{longDay(now)}</span></header>
         <Orbit nodes={nodes} items={items} rankPercent={rank.percent} rankColour={rank.metal.light} picked={node?.id} onPick={setPicked} gems={reached(goals()).slice(0, 12).map((g) => ({ id: g.id, name: g.name, area: areaOf(g)?.id }))} onGem={() => go('goals')} />

@@ -4,6 +4,7 @@ import { GROUP_COLOUR } from '../core/modules';
 import { useDay } from '../screens/Today';
 import { goals } from '../goals/data';
 import { next, open, part as share, timeLeft } from '../goals/logic';
+import { DayLine } from '../plan/Plan';
 import { waterOn } from '../modules/others';
 import { Water } from '../modules/water/Water';
 import { settings } from '../core/settings';
@@ -21,6 +22,7 @@ export function Today({ light, go, fillNight, ask, log }: { light: ReactNode; go
   return (
     <>
       <header className="top"><div><small>{longDay(now)}</small><h1>{headline}</h1></div>{light}</header>
+      <DayLine now={now} />
       {settings.moduleOn('sleep') && <SleepCard now={now} open={fillNight} />}
       {settings.moduleOn('mood') && <><MoodCard now={now} open={ask} /><Panel><Quick day={now} open={log} /></Panel></>}
       <Ring nodes={nodes} items={items} rank={rank} go={go} />
@@ -77,7 +79,7 @@ function Ring({ nodes, items, rank, go }: Pick<Day, 'nodes' | 'items' | 'rank'> 
         const { x, y } = spot(i);
         const colour = GROUP_COLOUR[n.group];
         return (
-          <g key={n.id} {...(['sleep', 'gym', 'diet', 'mood', 'money', 'reading'].includes(n.id) && { role: 'button', tabIndex: 0, 'aria-label': `Open ${n.name}`, onClick: () => go(n.id as Page), onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && go(n.id as Page) })}>
+          <g key={n.id} {...(['sleep', 'gym', 'diet', 'mood', 'money', 'reading', 'deepwork'].includes(n.id) && { role: 'button', tabIndex: 0, 'aria-label': `Open ${n.name}`, onClick: () => go(n.id as Page), onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && go(n.id as Page) })}>
             <rect x={x - 46} y={y - 28} width="92" height="76" fill="transparent" />
             <path d={`M${C.x} ${C.y}L${x} ${y}`} stroke={colour} strokeWidth="1.5" opacity=".5" />
             <circle cx={x} cy={y} r="26" fill="#02040d" />

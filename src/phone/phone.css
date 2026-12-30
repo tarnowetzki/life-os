@@ -116,3 +116,12 @@ input, textarea { font-size: 16px; }
 .goal-line-item b { overflow-wrap: anywhere; }
 .goal-line-item .bar { flex: none; }
 .phone .water { flex-direction: row; }
+.phone .deep-page { flex-direction: column; gap: 14px; }
+.phone .deep-page .stack { flex: none; gap: 14px; }
+.phone .deep-page > .panel { flex: none; width: 100%; }
+.phone .day-line { flex: none; }
+.phone .day-line h2 { font-size: 20px; }
+.phone .day-line .row > button { flex: 1; padding: 0 12px; }
+.phone .day-line .grow { flex: 1 1 100%; }
+.phone .line-day button { font-size: 12px; padding: 0 5px; }
+.phone .said { bottom: calc(env(safe-area-inset-bottom) + 84px); white-space: nowrap; }

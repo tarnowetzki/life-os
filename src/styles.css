@@ -258,6 +258,9 @@ ol.how li::before { content: counter(n); width: 30px; height: 30px; border-radiu
 .version .kept { color: var(--accent); font-weight: 600; }
 @media (max-width: 700px) { .version { grid-template-columns: 1fr; } }
 
+.said { position: fixed; left: 50%; bottom: 28px; z-index: 9; transform: translateX(-50%); padding: 12px 22px; border-radius: 24px; background: var(--warm); color: #241402; font-weight: 700; animation: said 0.3s ease-out; }
+@keyframes said { from { opacity: 0; transform: translate(-50%, 12px); } }
+
 .calm *, .calm *::before { animation: none !important; transition: none !important; }
 .calm .stage { transform: none; }
 .panel { animation: arrive 0.5s calc(var(--i, 0) * 0.09s) both cubic-bezier(0.2, 0.8, 0.2, 1); }

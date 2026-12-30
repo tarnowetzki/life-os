@@ -40,4 +40,4 @@ export function at(list: Block[], minute: number) {
 /** Pairs that overlap, to point out while planning. */
 export const clashes = (list: Block[], b: Block) => list.filter((x) => x.id !== b.id && startOf(x) < endOf(b) && startOf(b) < endOf(x));
 /** A focus started from a block fills what is left of it, but at least 5 minutes. */
-export const focusLength = (b: Block, minute: number) => Math.max(5, Math.min(b.minutes, Math.floor(endOf(b) - minute)));
+export const focusLength = (b: Block, minute: number) => Math.max(5, Math.min(b.minutes, Math.ceil(endOf(b) - minute)));

@@ -1,4 +1,5 @@
 import type { LifeModule } from '../core/modules';
+import { deepwork } from './deepwork';
 import { diet } from './diet';
 import { discipline } from './discipline';
 import { gym } from './gym';
@@ -21,7 +22,7 @@ export const MODULES: LifeModule[] = [
   { id: 'learning', name: 'Learning', group: 'mind', x: 741, y: 327, about: 'Courses and skills' },
   { id: 'mood', name: 'Mood', group: 'self', x: 259, y: 327, about: 'Mood, energy and stress', built: mood },
   { id: 'meditation', name: 'Meditation', group: 'self', x: 256, y: 136, parent: 'mood', about: 'Meditation minutes and a journal' },
-  { id: 'deepwork', name: 'Deep work', group: 'work', x: 743, y: 489, about: 'Focus timer and distractions' },
+  { id: 'deepwork', name: 'Deep work', group: 'work', x: 743, y: 489, about: 'Focus timer and distractions', built: deepwork },
   { id: 'career', name: 'Career', group: 'work', x: 602, y: 605, about: 'Projects, milestones and wins' },
   { id: 'money', name: 'Money', group: 'work', x: 806, y: 643, parent: 'career', about: 'Money in, money out and invested', built: money },
   { id: 'relationships', name: 'Relationships', group: 'self', x: 118, y: 263, parent: 'mood', about: 'Catching up with people who matter' },

@@ -2,6 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { saveWeight } from '../core/body';
 import type { Day } from '../core/dates';
 import { useStore } from '../core/store';
+import { settings } from '../core/settings';
+import { timer } from '../modules/deepwork/data';
+import { LENGTHS } from '../modules/deepwork/logic';
+import { startFocus } from '../modules/deepwork/Timer';
 import { waterOn } from '../modules/others';
 import { drink, drunk, goals } from '../modules/water/data';
 import { goalOn, litres, SIZES } from '../modules/water/logic';
@@ -19,6 +23,9 @@ interface Hit extends Entry {
 }
 
 /** Opens pages and logs small things from the keyboard. */
+/** One focus at a time, and none for who switched Deep work off. */
+const noFocus = () => !!timer() || !settings.moduleOn('deepwork');
+
 export function Search({ pages, items, now, go, close, say }: { pages: { id: string; name: string }[]; items: ReturnType<typeof useDay>['items']; now: Day; go: (page: string) => void; close: () => void; say: (text: string) => void }) {
   const { version } = useStore();
   const [text, setText] = useState('');
@@ -34,12 +41,16 @@ export function Search({ pages, items, now, go, close, say }: { pages: { id: str
     ...(waterOn() ? SIZES.map(addWater) : []),
     ...items.filter((i) => !i.done).map((i) => ({ id: `${i.module}/${i.key}`, name: i.name, words: `tick done ${i.module}`, note: i.toggle ? 'Tick off' : 'Open', said: i.toggle && (() => `Done: ${i.name}`), go: i.toggle ?? (() => go(i.module)) })),
     ...groups(tasks(), now).today.filter((t) => !t.done).map((t) => ({ id: `task/${t.id}`, name: t.name, words: 'tick done task', note: 'Tick off', said: () => `Done: ${t.name}`, go: () => finish(t, now) })),
+    ...(noFocus() ? [] : LENGTHS.map((n) => ({ id: `focus${n}`, name: `Focus for ${n} minutes`, words: 'timer deep work start', note: 'Start', go: () => startFocus(n) }))),
+    { id: 'plan', name: 'Plan your day', words: 'timeline blocks', note: 'Open', go: () => go('today/plan') },
+    { id: 'block', name: 'Add a block to today', words: 'plan timeline new', note: 'Create', go: () => go('today/block') },
     { id: 'goal', name: 'New goal', words: 'add create', note: 'Create', go: () => go('goals/new') },
   ], [version, now, pages, items]);
 
   const typed = text.trim(), q = quick(typed);
   const direct: Hit[] = q?.kind === 'water' && waterOn() ? [addWater(q.ml)]
     : q?.kind === 'weight' ? [{ id: 'weight', name: `Save ${q.kg} kg as your weight today`, note: 'Log', said: () => `Weight saved: ${q.kg} kg`, go: () => saveWeight(q.kg, now) }]
+    : q?.kind === 'focus' && !noFocus() ? [{ id: 'focus', name: `Focus for ${q.minutes} minutes${q.label ? ` on ${q.label}` : ''}`, note: 'Start', go: () => startFocus(q.minutes, q.label) }]
     : q?.kind === 'task' ? [task(q.name)] : [];
   const found = typed ? find(all, typed, 7) : all.slice(0, 8);
   const hits = [...direct, ...found, ...(typed && q?.kind !== 'task' && !(direct.length && !found.length) ? [task(typed)] : [])];
@@ -64,7 +75,7 @@ export function Search({ pages, items, now, go, close, say }: { pages: { id: str
       <div id="search-list" role="listbox" aria-label="Results" ref={list}>
         {hits.map((h, i) => <button key={h.id} id={`hit-${i}`} role="option" aria-selected={i === on} tabIndex={-1} onMouseMove={() => setAt(i)} onClick={() => void run(h)}><span>{h.name}</span><small>{h.note}</small></button>)}
       </div>
-      <p className="muted small">Try "water 500", "weight 78.4" or "todo buy oats".</p>
+      <p className="muted small">Try "water 500", "weight 78.4", "focus 50 thesis" or "todo buy oats".</p>
     </dialog>
   );
 }
