@@ -5,6 +5,7 @@ import { Activity, blankForm, type Form } from '../modules/gym/Activity';
 import type { Kind } from '../modules/gym/logic';
 import { KINDS, Segments } from '../modules/gym/parts';
 import { about } from '../modules/gym/Screen';
+import { WeightGoal } from '../goals/WeightGoal';
 import { Workout, type Finished } from '../modules/gym/Workout';
 
 const OPTIONS = (Object.keys(KINDS) as Kind[]).map((id) => ({ id, name: KINDS[id].name }));
@@ -28,6 +29,7 @@ export function Gym({ light }: { light: ReactNode }) {
       {kind === 'weights'
         ? <Workout kinds={top} picked={workout} onPick={setWorkout} finished={finished} onFinished={setFinished} />
         : <Activity key={kind} kinds={top} kind={kind} form={forms[kind] ?? blankForm(kind)} onForm={(f) => setForms({ ...forms, [kind]: f })} />}
+      <WeightGoal now={now} />
     </div>
   );
 }

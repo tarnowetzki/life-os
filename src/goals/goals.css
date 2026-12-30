@@ -1,0 +1,22 @@
+.goals { display: flex; flex-direction: column; gap: 18px; }
+.between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.goal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 18px; }
+.panel.goal-card { display: grid; grid-template-columns: 116px 1fr; gap: 4px 22px; align-content: start; }
+.goal-card > svg { width: 100%; }
+.goal-card circle { fill: none; stroke-width: 9; stroke: var(--track); }
+.goal-card circle + circle { stroke: #ffbf96; stroke-linecap: round; transition: stroke-dasharray 0.9s cubic-bezier(0.2, 0.9, 0.2, 1); }
+.goal-card svg path { fill: #ffbf96; }
+.goal-card svg text { font: 400 29px var(--display); fill: #fff; text-anchor: middle; }
+.goal-main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.goal-main > .between { width: 100%; align-items: flex-start; }
+.goal-card h2 { font-size: 22px; overflow-wrap: anywhere; padding-top: 8px; }
+.goal-card small i { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; }
+.goal-card .item { flex: none; width: calc(100% + 24px); min-height: 46px; margin: 0 -12px; }
+.goal-card .item b { font-size: 16px; }
+.goal-card .still:hover { background: none; transform: none; }
+.goal-card .primary { margin-top: 8px; }
+.goal-card .item:disabled { opacity: 0.75; }
+.warm { color: #ffbf96; }
+.bright { color: var(--text); }
+select { min-height: 46px; padding: 0 12px; border: 1px solid #3a616a; border-radius: 6px; background: #081a1f; color: inherit; font: inherit; }
+input.slide { width: 100%; min-height: 34px; padding: 0; border: 0; background: none; accent-color: #ffbf96; cursor: pointer; }

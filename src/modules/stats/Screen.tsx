@@ -4,6 +4,7 @@ import { addDays, daysBetween, longDay, shortDay, type Day } from '../../core/da
 import { useStore } from '../../core/store';
 import { useToday } from '../../core/useToday';
 import { num, Panel, Segments, Stepper } from '../../ui/parts';
+import { WeightGoal } from '../../goals/WeightGoal';
 import { change, trend } from './logic';
 
 const SPANS = [{ id: 30, name: 'Month' }, { id: 91, name: '3 months' }, { id: 365, name: 'Year' }, { id: 0, name: 'All' }] as const;
@@ -14,6 +15,7 @@ export function Screen() {
   return (
     <div className="columns">
       <Weight key={weights().at(-1)?.kg} now={now} />
+      <WeightGoal now={now} />
       <WeightChart now={now} />
     </div>
   );

@@ -5,7 +5,7 @@ import type { Described } from '../core/modules';
 import { message, store } from '../core/store';
 import { statusText, sync } from '../core/sync';
 import { MODULES } from '../modules';
-import { describe as describeTodo, SCHEMA as TODO_SCHEMA } from '../todo/data';
+import { KNOWN, describeOf } from '../modules/others';
 import { Dialog, Panel, Square } from '../ui/parts';
 
 function ago(at: number): string {
@@ -15,8 +15,6 @@ function ago(at: number): string {
   return when(at);
 }
 
-/** The newest format this version of the app can read, per module. */
-const KNOWN = { todo: TODO_SCHEMA, ...Object.fromEntries(MODULES.map((m) => [m.id, m.built?.schema ?? 0])) };
 
 export function StatusLight() {
   const text = statusText(sync.view);
@@ -321,11 +319,11 @@ export function differences(now: Described | null, other: Described | null): { n
 function Older({ clashes, names, close }: { clashes: Clash[]; names: Record<string, string>; close: () => void }) {
   const describe = (c: Clash, v: Version): Described | null => {
     if (!v.data) return null;
-    const how = c.module === 'todo' ? describeTodo : MODULES.find((m) => m.id === c.module)?.built?.describe;
+    const how = describeOf(c.module);
     return how ? how(c.kind, c.record, v.data) : null;
   };
   const from = (v: Version) => `${names[v.device] ?? 'Another computer'}, ${when(v.at)}`;
-  const shown = clashes.filter((c) => c.schema <= (KNOWN[c.module as keyof typeof KNOWN] ?? 0));
+  const shown = clashes.filter((c) => c.schema <= (KNOWN[c.module] ?? 0));
   return (
     <Dialog title="Older versions" big onClose={close}>
       <p className="muted">When two computers change the same entry, the newest one counts. The other is kept here for 30 days in case you want it back.</p>

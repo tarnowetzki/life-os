@@ -6,16 +6,48 @@ export interface Milestone {
   name: string;
   done?: Day;
 }
+/** Where a goal gets its steps from, when it follows entries of a module. */
+export type Source = 'invested' | 'weight' | 'lift' | 'books';
+export interface Link {
+  to: Source;
+  /** The day counting began, and where things stood. */
+  day: Day;
+  start: number;
+  /** In cents, kilos or books. */
+  target: number;
+  exercise?: string;
+}
 export interface Goal {
   id: string;
   name: string;
   at: number;
+  /** With this, its steps are worked out from real entries and never saved. */
+  link?: Link;
   /** The life area it belongs to, as a module id. */
   area?: string;
   by?: Day;
   milestones: Milestone[];
   /** The day it was reached. The person says so, ticking every milestone doesn't do it. */
   done?: Day;
+}
+
+/** How things stood on a day. */
+export interface Point {
+  day: Day;
+  value: number;
+}
+const QUARTERS = [0.25, 0.5, 0.75, 1];
+const rounded = (n: number, to: Source) => (to === 'books' ? Math.ceil(n - 1e-9) : to === 'invested' ? Math.round(n / 100) * 100 : Math.round(n * 10) / 10);
+/** The values its steps stand for: every quarter of the way, without doubles. */
+export const marks = (l: Link) => [...new Set(QUARTERS.map((q) => (q === 1 ? l.target : rounded(l.start + (l.target - l.start) * q, l.to))))].filter((v) => v !== l.start);
+/** Fills in the steps of a goal that follows real entries. A step counts from the first day it was reached. */
+export function follow(g: Goal, points: Point[], text: (value: number) => string): Goal {
+  const l = g.link;
+  if (!l) return g;
+  const up = l.target >= l.start, later = points.filter((p) => p.day >= l.day).sort((a, b) => a.day.localeCompare(b.day));
+  const when = (v: number) => later.find((p) => (up ? p.value >= v - 1e-9 : p.value <= v + 1e-9))?.day;
+  const milestones = marks(l).map((v, i) => ({ id: `q${i}`, name: text(v), done: when(v) }));
+  return { ...g, milestones, done: milestones.at(-1)?.done };
 }
 
 export const XP = { milestone: 10, goal: 50 };
@@ -47,7 +79,10 @@ export interface WeightGoal {
   /** Weight when it was set. */
   start: number;
   kg: number;
+  /** Kilos a week the person picked, for when the last weeks don't show where it is going. Always above 0. */
+  pace?: number;
 }
+export const PACES = [0.1, 0.25, 0.5, 0.75];
 /** Days the direction is worked out from, and how many it needs at least. */
 const LOOK = 42, NEEDED = 14;
 /** Slower than this is standing still: the ups and downs of a day are bigger. */
@@ -75,4 +110,9 @@ export function estimate(all: Weighed[], current: number, goal: Pick<WeightGoal,
   return days > FAR ? { state: 'far' } : { state: 'on', day: addDays(now, days), pace: p };
 }
 /** More than one percent of your weight in a week is quick enough to point out. */
+/** The day at a pace that was picked. Null when it is too far off to say. */
+export function planned(current: number, kg: number, perWeek: number, now: Day): Day | null {
+  const days = Math.ceil((Math.abs(kg - current) / perWeek) * 7 - 1e-6);
+  return days > FAR ? null : addDays(now, days);
+}
 export const tooFast = (p: number, current: number) => Math.abs(p) > current * 0.01;

@@ -5,18 +5,20 @@ import { RANKS } from '../../core/ranks';
 import { useStore } from '../../core/store';
 import { useToday } from '../../core/useToday';
 import { ConsistencyChart } from '../../ui/charts';
+import { WeightGoal } from '../../goals/WeightGoal';
 import { Bar, Panel, RankBadge } from '../../ui/parts';
 import { EFFORTS } from './Activity';
 import * as data from './data';
 import {
-  cap, count, daysTrained, f1, kgText, ladder, liftRank, listing, MUSCLES, nextWorkout, overallStep, RANKED, recovery, weeklyGoal, weekStreak,
+  addLoad, cap, count, daysTrained, f1, kgText, ladder, liftRank, listing, MUSCLES, nextWorkout, noLoad, overallStep, RANKED, recovery, weeklyGoal, weekStreak,
   type Kind, type Muscle, type Recovery, type Table,
 } from './logic';
-import { Ask, Body, KINDS, num, Segments, Stepper } from './parts';
+import { Body3D, Credit } from './Body3D';
+import { Ask, KINDS, num, Segments, Stepper } from './parts';
 
 const STATES: { id: Recovery['state']; name: string; colour: string }[] = [
-  { id: 'trained', name: 'Just trained', colour: '#c9fff2' },
-  { id: 'recovering', name: 'Recovering', colour: '#3f9d90' },
+  { id: 'trained', name: 'Just trained', colour: '#ffbf96' },
+  { id: 'recovering', name: 'Recovering', colour: '#8a6a58' },
   { id: 'fresh', name: 'Fresh', colour: '#234249' },
 ];
 const ORDER: Kind[] = ['weights', 'cardio', 'sport'];
@@ -29,6 +31,7 @@ export function Overview({ start, see, day, onDay, change }: {
   const now = useToday();
   const split = data.split();
   const recover = recovery(data.sessions(), data.activities(), data.find, now);
+  const [grow, setGrow] = useState(0);
   const next = nextWorkout(split, data.sessions(), now);
   const trains = [...new Set(next?.workout.exercises.flatMap((p) => data.find(p.exercise)?.main ?? []))];
   // By the day it is planned for, some of them will have rested longer.
@@ -51,8 +54,8 @@ export function Overview({ start, see, day, onDay, change }: {
         </div>
       </Panel>
       <div className="columns">
-        <RecoveryPanel recover={recover} now={now} />
-        <Strength see={see} now={now} />
+        <RecoveryPanel recover={recover} now={now} grow={grow} />
+        <div className="stack"><Strength see={see} now={now} /><WeightGoal now={now} onGrow={setGrow} /></div>
       </div>
       <div className="columns">
         <Consistency now={now} day={day} onDay={onDay} change={(e) => (e.day === now && !e.session && !e.activity ? start('weights') : change(e))} />
@@ -62,23 +65,34 @@ export function Overview({ start, see, day, onDay, change }: {
   );
 }
 
-function RecoveryPanel({ recover, now }: { recover: Record<Muscle, Recovery>; now: Day }) {
+function RecoveryPanel({ recover, now, grow }: { recover: Record<Muscle, Recovery>; now: Day; grow: number }) {
   const [over, setOver] = useState<Muscle | null>(null);
+  const [facing, setFacing] = useState<Muscle | null>(null);
+  const [xray, setXray] = useState(false);
+  const week = noLoad();
+  for (const s of data.sessions()) if (s.day >= weekStart(now) && s.day <= now) for (const x of s.exercises) { const e = data.find(x.exercise); if (e) addLoad(week, e, x.sets.length); }
   const when = (wait: number) => (wait === 1 ? 'tomorrow' : WEEKDAYS[weekday(addDays(now, wait)) - 1]);
   const ago = (day: Day | null) => {
     const n = day && daysBetween(day, now);
     return n === null ? 'not trained yet' : n === 0 ? 'trained today' : n === 1 ? 'trained yesterday' : `last trained ${n} days ago`;
   };
   const cold = MUSCLES.filter((m) => !recover[m].last || daysBetween(recover[m].last, now) >= 7);
-  const about = over && `${cap(over)}: ${ago(recover[over].last)}, ${recover[over].wait > 0 ? `ready ${when(recover[over].wait)}` : 'fresh'}`;
+  const seen = over ?? facing;
+  const about = seen && `${cap(seen)}: ${ago(recover[seen].last)}, ${recover[seen].wait > 0 ? `ready ${when(recover[seen].wait)}` : 'fresh'}`;
   const inState = (id: Recovery['state']) => MUSCLES.filter((m) => recover[m].state === id).map((m) => cap(m) + (recover[m].wait > 0 ? ` (${when(recover[m].wait)})` : '')).join(', ') || 'None';
   return (
-    <Panel className="recovery" title="Muscle recovery" side={about || 'Point at a muscle for details'}>
-      <Body height={330} label={STATES.map((s) => `${s.name}: ${inState(s.id)}`).join('. ')} colour={(m) => STATES.find((s) => s.id === recover[m].state)!.colour} over={over} onOver={setOver} />
+    <Panel className="recovery" title="Muscle recovery" side={about || 'Tap a muscle for details'}>
+      <Body3D height={520} label={STATES.map((s) => `${s.name}: ${inState(s.id)}`).join('. ')} heat={(m) => ({ trained: 1, recovering: 0.4, fresh: 0 })[recover[m].state]} flat={(m) => STATES.find((s) => s.id === recover[m].state)!.colour} over={over ?? facing} onOver={setOver} facing={facing} xray={xray} grow={grow} />
+      <div className="row wrap"><button className="quiet" aria-pressed={xray} onClick={() => setXray(!xray)}>{xray ? 'Muscles' : 'X-ray'}</button><span className="muted small">Drag to turn</span></div>
       <div className="states">
         {STATES.map((s) => <div key={s.id}><i style={{ background: s.colour }} /><span><b>{s.name}</b><small>{inState(s.id)}</small></span></div>)}
       </div>
       <span className="muted">{cold.length ? `Not trained in the last 7 days: ${cold.join(', ')}.` : 'Every muscle was trained in the last 7 days.'}</span>
+      <div className="between"><b>Sets this week</b><small>Helping muscles count half</small></div>
+      <div className="volumes">
+        {MUSCLES.map((m) => <button key={m} aria-pressed={facing === m} onClick={() => setFacing(facing === m ? null : m)}><span>{cap(m)}</span><Bar percent={Math.min(100, (week[m] / 16) * 100)} colour={week[m] >= 10 ? '#ffbf96' : undefined} /><em>{f1(week[m])}</em></button>)}
+      </div>
+      <Credit />
     </Panel>
   );
 }

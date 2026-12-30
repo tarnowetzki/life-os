@@ -31,13 +31,32 @@ export interface Node extends LifeModule {
 }
 
 /** The skill map: today's ring in the middle, with every switched-on module in orbit around it. */
-export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick }: {
+/** Reached goals: gold stars next to the part of life they belong to, or around the middle. */
+export interface Gem {
+  id: string;
+  name: string;
+  area?: string;
+}
+function places(gems: Gem[], nodes: Node[]) {
+  const seen = new Map<string, number>();
+  return gems.map((g) => {
+    const home = nodes.find((n) => n.id === g.area), key = home?.id ?? '', i = seen.get(key) ?? 0;
+    seen.set(key, i + 1);
+    // Above the circle first, then to both sides. The name sits below it.
+    const a = home ? -Math.PI / 2 + Math.ceil(i / 2) * (i % 2 ? 0.62 : -0.62) : -Math.PI / 3 + i * 0.4, r = home ? 52 : 168;
+    return { ...g, x: (home ?? C).x + r * Math.cos(a), y: (home ?? C).y + r * Math.sin(a) };
+  });
+}
+
+export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick, gems = [], onGem }: {
   nodes: Node[];
   items: (TodayItem & { module: string })[];
   rankPercent: number;
   rankColour: string;
   picked?: string;
   onPick: (id: string) => void;
+  gems?: Gem[];
+  onGem?: () => void;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const [pulse, setPulse] = useState<{ id: string; n: number } | null>(null);
@@ -103,6 +122,11 @@ export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick }:
           <text x={C.x} y="428" textAnchor="middle" className="count">{done}</text>
           <text x={C.x} y="458" textAnchor="middle" className="of">{items.length ? `of ${items.length} done` : 'done today'}</text>
         </svg>
+        {places(gems, nodes).map((g) => (
+          <button key={g.id} className="gem" style={{ left: `${g.x / 10}%`, top: `${(g.y / 820) * 100}%` }} title={`Goal reached: ${g.name}`} aria-label={`Goal reached: ${g.name}`} onClick={onGem}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L15.2 8.8L23 12L15.2 15.2L12 23L8.8 15.2L1 12L8.8 8.8Z" /></svg>
+          </button>
+        ))}
         {nodes.map((n) => {
           const colour = GROUP_COLOUR[n.group];
           const hit = lit?.id === n.id;

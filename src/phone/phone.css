@@ -108,3 +108,12 @@ input, textarea { font-size: 16px; }
 .phone .seg .pill { padding: 0 15px; }
 .phone .pair .num button { width: 40px; font-size: 22px; color: var(--accent); }
 .phone .pair .num input { font: 500 20px var(--display); }
+.phone .goals { gap: 14px; }
+.phone .goal-grid { gap: 14px; }
+.phone .page-title { font-size: 20px; }
+.phone .panel.goal-card { grid-template-columns: 76px 1fr; gap: 4px 14px; }
+.phone .goal-card .item + .item { border-top: 1px solid var(--track); border-radius: 0; }
+.goal-line-item { display: flex; flex-direction: column; gap: 7px; padding: 6px 0; text-align: left; }
+.goal-line-item b { overflow-wrap: anywhere; }
+.goal-line-item .bar { flex: none; }
+.phone .water { flex-direction: row; }

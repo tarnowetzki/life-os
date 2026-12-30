@@ -9,7 +9,8 @@ import {
   addLoad, advise, adviceText, bestOf, cap, compare, count, f1, kgText, liftRank, loadText, MUSCLES, nextWorkout, noLoad, RANKED, rangeText, setsText, setText, startSets, trend, TUNING, unitOf, withUnit,
   type Exercise, type Muscle, type Session, type SetDone, type Unit,
 } from './logic';
-import { Body, FindExercise, num, Segments, SHADES, Stepper, Trend } from './parts';
+import { Body3D, Credit } from './Body3D';
+import { FindExercise, num, Segments, SHADES, Stepper, Trend } from './parts';
 
 type Row = data.Draft['exercises'][number];
 const parse = (s: data.DraftSet): SetDone => ({ kg: num(s.kg), reps: Math.round(num(s.reps)) });
@@ -217,7 +218,8 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see, past
           />
         )}
         <Panel title={past ? 'Muscles hit' : 'Muscles hit today'} side={over ? `${cap(over)}: ${count(load[over], 'set')}` : 'Fills in as you tick sets'}>
-          <Body label={`Shaded by sets done: ${MUSCLES.filter((m) => load[m]).join(', ') || 'none yet'}.`} colour={(m) => shade(load[m])} over={over} onOver={setOver} />
+          <Body3D height={400} label={`Shaded by sets done: ${MUSCLES.filter((m) => load[m]).join(', ') || 'none yet'}.`} heat={(m) => (load[m] ? Math.min(1, 0.5 + load[m] * 0.13) : list.some((x) => x.e.main === m) ? 0.17 : 0)} flat={(m) => shade(load[m])} over={over} onOver={setOver} facing={live?.e.main ?? null} />
+          <Credit />
         </Panel>
         {session ? <Summary session={session} undo={undo} see={see} /> : (
           <Panel title={`${ticked} of ${rows.reduce((n, r) => n + r.sets.length, 0)} sets done`} side={kilos ? `${big(kilos)} kg lifted` : undefined}>

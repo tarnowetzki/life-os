@@ -2,8 +2,12 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { longDay } from '../core/dates';
 import { GROUP_COLOUR } from '../core/modules';
 import { useDay } from '../screens/Today';
+import { goals } from '../goals/data';
+import { next, open, part as share, timeLeft } from '../goals/logic';
+import { waterOn } from '../modules/others';
+import { Water } from '../modules/water/Water';
 import { settings } from '../core/settings';
-import { Panel, RankBadge, Tick } from '../ui/parts';
+import { Bar, Panel, RankBadge, Tick } from '../ui/parts';
 import type { Page } from './App';
 import { Quick, type Logging } from '../modules/mood/day';
 import { MoodCard, type Asked } from './Mood';
@@ -13,6 +17,7 @@ type Day = ReturnType<typeof useDay>;
 
 export function Today({ light, go, fillNight, ask, log }: { light: ReactNode; go: (page: Page) => void; fillNight: () => void; ask: (a: Asked) => void; log: (l: Logging) => void }) {
   const { now, nodes, items, rank, headline } = useDay();
+  const going = open(goals());
   return (
     <>
       <header className="top"><div><small>{longDay(now)}</small><h1>{headline}</h1></div>{light}</header>
@@ -27,6 +32,17 @@ export function Today({ light, go, fillNight, ask, log }: { light: ReactNode; go
             <Tick on={i.done} colour={i.colour} />
             <span className="grow"><b>{i.name}</b><small>{i.note}</small></span>
             {!i.toggle && !i.done ? <span className="start">Start</span> : i.xp > 0 && <span className="figure">+{i.xp} XP</span>}
+          </button>
+        ))}
+      </Panel>
+      {waterOn() && <Water now={now} />}
+      <Panel title="Goals" side={<button className="link" onClick={() => go('goals')}>{going.length ? 'See all' : 'Add one'}</button>}>
+        {!going.length && <p className="muted">Something you want to reach, with steps on the way.</p>}
+        {going.slice(0, 3).map((g) => (
+          <button key={g.id} className="goal-line-item" onClick={() => go('goals')}>
+            <span className="between"><b>{g.name}</b><small>{Math.round(share(g) * 100)}%</small></span>
+            <Bar percent={share(g) * 100} colour="#ffbf96" />
+            <small>{[next(g) && `Next: ${next(g)!.name}`, timeLeft(g, now)].filter(Boolean).join(', ') || 'All steps done'}</small>
           </button>
         ))}
       </Panel>

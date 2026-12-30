@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { settings } from './core/settings';
 import { message, store, useStore } from './core/store';
 import { startSteps } from './core/steps';
 import { startSync, statusText, sync } from './core/sync';
 import { useUpdate } from './core/useUpdate';
+import { Goals } from './goals/Goals';
 import { MODULES } from './modules';
 import { Settings } from './screens/Settings';
 import { StatusLight } from './screens/Sync';
-import { Today } from './screens/Today';
+import { Today, useDay } from './screens/Today';
+import { Search } from './search/Search';
 import { Screen as Todo } from './todo/Screen';
 
 export function App() {
@@ -16,10 +18,29 @@ export function App() {
   const [ready, setReady] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const updater = useUpdate();
+  const [searching, setSearching] = useState(false);
+  const [said, setSaid] = useState('');
+  const go = useCallback((to: string) => { setPage(to); window.scrollTo(0, 0); }, []);
 
   useEffect(() => {
     Promise.all([store.load(), startSync()]).then(() => { setReady(true); startSteps().catch((e) => store.fail(message(e))); }, (e) => setProblem(message(e)));
   }, []);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return;
+      e.preventDefault();
+      // Not on top of something half filled in.
+      if (!document.querySelector('dialog[open]')) setSearching(true);
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
+  useEffect(() => {
+    if (!said) return;
+    const t = setTimeout(() => setSaid(''), 2600);
+    return () => clearTimeout(t);
+  }, [said]);
 
   if (problem) {
     return (
@@ -35,7 +56,7 @@ export function App() {
   const open = tabs.find((m) => m.id === page);
   const Screen = open?.built?.Screen;
   const tab = (id: string, name: string) => (
-    <button key={id} className="tab" aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}>{name}</button>
+    <button key={id} className="tab" aria-current={page.split('/')[0] === id ? 'page' : undefined} onClick={() => setPage(id)}>{name}</button>
   );
 
   return (
@@ -44,8 +65,10 @@ export function App() {
         <span className="logo">Life OS</span>
         {tab('today', 'Today')}
         {tab('todo', 'To do')}
+        {tab('goals', 'Goals')}
         {tabs.map((m) => tab(m.id, m.name))}
         <span className="grow" />
+        <button className="find" onClick={() => setSearching(true)}>Search <kbd>Ctrl K</kbd></button>
         {updater.state.step === 'available' && page !== 'settings' && (
           <button className="link" onClick={() => setPage('settings')}>Version {updater.state.info.version} is ready</button>
         )}
@@ -58,8 +81,16 @@ export function App() {
         <div className="alert" role="alert"><span className="grow">{store.error}</span><button className="link" onClick={() => store.fail(null)}>Close</button></div>
       )}
       <main key={page}>
-        {Screen ? <><h1 className="hidden">{open.name}</h1><Screen /></> : page === 'todo' ? <><h1 className="hidden">To do</h1><Todo /></> : page === 'settings' ? <><h1 className="hidden">Settings</h1><Settings updater={updater} /></> : <Today go={setPage} />}
+        {Screen ? <><h1 className="hidden">{open.name}</h1><Screen /></> : page === 'todo' ? <><h1 className="hidden">To do</h1><Todo /></> : page.startsWith('goals') ? <><h1 className="hidden">Goals</h1><Goals adding={page === 'goals/new'} /></> : page === 'settings' ? <><h1 className="hidden">Settings</h1><Settings updater={updater} /></> : <Today go={go} />}
       </main>
+      {searching && <Finder tabs={tabs} go={go} close={() => setSearching(false)} say={setSaid} />}
+      {said && <div className="said" role="status">{said}</div>}
     </div>
   );
+}
+
+function Finder({ tabs, ...rest }: { tabs: typeof MODULES; go: (page: string) => void; close: () => void; say: (text: string) => void }) {
+  const { now, items } = useDay();
+  const pages = useMemo(() => [{ id: 'today', name: 'Today' }, { id: 'todo', name: 'To do' }, { id: 'goals', name: 'Goals' }, ...tabs, { id: 'settings', name: 'Settings' }].map(({ id, name }) => ({ id, name })), [tabs.length]);
+  return <Search pages={pages} items={items} now={now} {...rest} />;
 }

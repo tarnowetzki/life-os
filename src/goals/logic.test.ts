@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { addDays } from '../core/dates';
-import { estimate, next, open, pace, part, timeLeft, tooFast, xp, type Goal } from './logic';
+import { estimate, follow, marks, next, planned, open, pace, part, timeLeft, tooFast, xp, type Goal } from './logic';
 
 const now = '2026-12-30';
 const goal = (id: string, done: (string | undefined)[], more: Partial<Goal> = {}): Goal => ({ id, name: id, at: 0, milestones: done.map((d, i) => ({ id: `${id}${i}`, name: `step ${i}`, done: d })), ...more });
@@ -26,6 +26,8 @@ test('when a weight will be reached', () => {
   const up = line(0.25);
   expect(pace(up, now)).toBeCloseTo(0.25);
   expect(estimate(up, 78, { start: 76, kg: 80 }, now)).toMatchObject({ state: 'on', day: addDays(now, 56) });
+  expect(planned(78, 80, 0.25, now)).toBe(addDays(now, 56));
+  expect(planned(78, 120, 0.1, now)).toBeNull();
   expect(estimate(up, 78, { start: 78, kg: 75 }, now).state).toBe('away');
   expect(estimate(line(0), 78, { start: 78, kg: 75 }, now).state).toBe('still');
   expect(estimate(line(0.25, 9), 78, { start: 78, kg: 80 }, now).state).toBe('unknown');
@@ -33,4 +35,15 @@ test('when a weight will be reached', () => {
   expect(estimate(up, 80.2, { start: 76, kg: 80 }, now).state).toBe('reached');
   expect(estimate(line(-0.5), 78, { start: 82, kg: 77 }, now)).toMatchObject({ state: 'on', day: addDays(now, 14) });
   expect(tooFast(-1, 78)).toBe(true);
+});
+test('a goal that follows entries ticks its own steps', () => {
+  const link = { to: 'weight' as const, day: '2026-12-01', start: 82, target: 78 };
+  expect(marks(link)).toEqual([81, 80, 79, 78]);
+  expect(marks({ to: 'books', day: now, start: 0, target: 2 })).toEqual([1, 2]);
+  const at = (day: string, value: number) => ({ day, value });
+  const g = follow(goal('a', [], { link }), [at('2026-12-20', 79.5), at('2026-11-01', 70), at('2026-12-10', 80.9), at('2026-12-25', 81.5)], String);
+  // What came before it was set doesn't count, and a step stays reached.
+  expect(g.milestones.map((m) => m.done)).toEqual(['2026-12-10', '2026-12-20', undefined, undefined]);
+  expect(g.done).toBeUndefined();
+  expect(follow(goal('b', [], { link }), [at(now, 78)], String).done).toBe(now);
 });

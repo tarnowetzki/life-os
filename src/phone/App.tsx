@@ -5,12 +5,13 @@ import { levelFor } from '../core/ranks';
 import { today, when, type Day } from '../core/dates';
 import { startSync, statusText, sync } from '../core/sync';
 import { MODULES } from '../modules';
+import { KNOWN } from '../modules/others';
 import { StatusLight } from '../screens/Sync';
-import { SCHEMA as TODO_SCHEMA } from '../todo/data';
 import { Dialog } from '../ui/parts';
 import { disconnect, openPhone, phone } from './backend';
 import { Connect } from './Connect';
 import { AddFood, Diet, type Adding } from './Diet';
+import { Goals } from '../goals/Goals';
 import { Gym } from './Gym';
 import type { Logging } from '../modules/mood/day';
 import type { Month } from '../modules/money/logic';
@@ -24,8 +25,7 @@ import { Night, Sleep } from './Sleep';
 import { Today } from './Today';
 import { Todo } from './Todo';
 
-const KNOWN = { todo: TODO_SCHEMA, ...Object.fromEntries(MODULES.map((m) => [m.id, m.built?.schema ?? 0])) };
-export type Page = 'today' | 'todo' | 'gym' | 'sleep' | 'diet' | 'mood' | 'money' | 'reading';
+export type Page = 'today' | 'todo' | 'gym' | 'sleep' | 'diet' | 'mood' | 'money' | 'reading' | 'goals';
 
 /** Two pages with the same entries would write over each other, so only one may be open. */
 const alone = () => new Promise<boolean>((done) => {
@@ -111,11 +111,11 @@ export function App() {
       {(v.newer || store.hasNewer(KNOWN)) && <p className="notice small">Your laptop has a newer version. Close Life OS here and open it again to see everything.</p>}
       {v.clock !== null && <p className="notice small">The clock on this phone is wrong. Set it right, or older changes may count as newer ones.</p>}
       <main key={`${page} ${!!night} ${!!adding} ${!!asked} ${!!logging} ${JSON.stringify(paying ?? book)}`}>
-        {night && sleep ? <Night first={night} close={() => go(page)} /> : logging && mood ? <Log logging={logging} close={() => log(null)} /> : asked && mood ? <CheckIn asked={asked} close={() => ask(null)} /> : paying && money ? <Amount asked={paying} open={pay} close={() => pay(null)} /> : book && reading ? <BookPage asked={book} open={read} close={() => read(null)} /> : page === 'todo' ? <Todo light={light} /> : page === 'diet' && diet ? (adding ? <AddFood adding={adding} close={() => food(null)} /> : <Diet light={light} day={dietDay} pick={setDietDay} open={food} />) : page === 'gym' && gym ? <Gym light={light} /> : page === 'sleep' && sleep ? <Sleep light={light} open={(day) => go('sleep', day)} level={level('sleep')} /> : page === 'mood' && mood ? <Mood light={light} open={ask} log={log} day={moodDay} pick={setMoodDay} level={level('mood')} /> : page === 'money' && money ? <Money light={light} open={pay} level={level('money')} month={moneyMonth} pick={setMoneyMonth} /> : page === 'reading' && reading ? <Reading light={light} open={read} level={level('reading')} shelf={shelf} pick={setShelf} /> : <Today light={light} go={go} fillNight={() => go('today', today())} ask={ask} log={log} />}
+        {night && sleep ? <Night first={night} close={() => go(page)} /> : logging && mood ? <Log logging={logging} close={() => log(null)} /> : asked && mood ? <CheckIn asked={asked} close={() => ask(null)} /> : paying && money ? <Amount asked={paying} open={pay} close={() => pay(null)} /> : book && reading ? <BookPage asked={book} open={read} close={() => read(null)} /> : page === 'goals' ? <><header className="top"><h1>Goals</h1>{light}</header><Goals /></> : page === 'todo' ? <Todo light={light} /> : page === 'diet' && diet ? (adding ? <AddFood adding={adding} close={() => food(null)} /> : <Diet light={light} day={dietDay} pick={setDietDay} open={food} />) : page === 'gym' && gym ? <Gym light={light} /> : page === 'sleep' && sleep ? <Sleep light={light} open={(day) => go('sleep', day)} level={level('sleep')} /> : page === 'mood' && mood ? <Mood light={light} open={ask} log={log} day={moodDay} pick={setMoodDay} level={level('mood')} /> : page === 'money' && money ? <Money light={light} open={pay} level={level('money')} month={moneyMonth} pick={setMoneyMonth} /> : page === 'reading' && reading ? <Reading light={light} open={read} level={level('reading')} shelf={shelf} pick={setShelf} /> : <Today light={light} go={go} fillNight={() => go('today', today())} ask={ask} log={log} />}
       </main>
       <nav className="tabs" aria-label="Sections">
         {(['today', 'todo', ...(diet ? ['diet'] : []), ...(gym ? ['gym'] : [])] as ('today' | 'todo' | 'diet' | 'gym')[]).map((id) => (
-          <button key={id} aria-current={page === id || (id === 'today' && ['sleep', 'mood', 'money', 'reading'].includes(page)) ? 'page' : undefined} onClick={() => go(id)}>{{ today: 'Today', todo: 'To do', diet: 'Diet', gym: 'Gym' }[id]}</button>
+          <button key={id} aria-current={page === id || (id === 'today' && ['sleep', 'mood', 'money', 'reading', 'goals'].includes(page)) ? 'page' : undefined} onClick={() => go(id)}>{{ today: 'Today', todo: 'To do', diet: 'Diet', gym: 'Gym' }[id]}</button>
         ))}
       </nav>
       {info && <Info close={() => setInfo(false)} scan={() => { setInfo(false); setScan(true); }} />}

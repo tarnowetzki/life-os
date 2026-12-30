@@ -5,9 +5,14 @@ import { levelFor, rankFor } from '../core/ranks';
 import { settings } from '../core/settings';
 import { useStore } from '../core/store';
 import { useToday } from '../core/useToday';
+import { areaOf } from '../goals/Goals';
+import { goals } from '../goals/data';
+import { reached } from '../goals/logic';
 import { MODULES } from '../modules';
+import { allXp, waterOn } from '../modules/others';
+import { Water } from '../modules/water/Water';
 import { tasks } from '../todo/data';
-import { groups, xp as taskXp } from '../todo/logic';
+import { groups } from '../todo/logic';
 import { TodoPanel } from '../todo/Screen';
 import { Orbit } from '../ui/Orbit';
 import { Bar, Panel, RankBadge, Tick } from '../ui/parts';
@@ -21,7 +26,7 @@ export function useDay() {
     const nodes = on.map((m) => ({ ...m, ...levelFor(m.built?.xp(now) ?? 0), ring: m.built?.ring?.(now) ?? null }));
     const items = on.flatMap((m) => (m.built?.today(now) ?? []).map((i) => ({ ...i, module: m.id, colour: GROUP_COLOUR[m.group] })));
     // Switching a module off hides it, but never takes away XP already earned.
-    const rank = rankFor(MODULES.reduce((sum, m) => sum + (m.built?.xp(now) ?? 0), taskXp(tasks(), now)));
+    const rank = rankFor(allXp(now));
     const openTasks = groups(tasks(), now).today.filter((t) => !t.done).length;
     return { nodes, items, rank, openTasks };
     // `version` changes whenever saved data does.
@@ -42,7 +47,7 @@ export function Today({ go }: { go: (page: string) => void }) {
     <div className="today">
       <div className="map">
         <header className="headline"><h1>{headline}</h1><span className="muted">{longDay(now)}</span></header>
-        <Orbit nodes={nodes} items={items} rankPercent={rank.percent} rankColour={rank.metal.light} picked={node?.id} onPick={setPicked} />
+        <Orbit nodes={nodes} items={items} rankPercent={rank.percent} rankColour={rank.metal.light} picked={node?.id} onPick={setPicked} gems={reached(goals()).slice(0, 12).map((g) => ({ id: g.id, name: g.name, area: areaOf(g)?.id }))} onGem={() => go('goals')} />
         {node && (
           <Panel className="module-bar">
             <h2>{node.built ? `${node.name}, level ${node.level}` : node.name}</h2>
@@ -93,6 +98,7 @@ export function Today({ go }: { go: (page: string) => void }) {
             </button>
           ))}
         </Panel>
+        {waterOn() && <Water now={now} />}
         <TodoPanel open={() => go('todo')} />
       </div>
     </div>

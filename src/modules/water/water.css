@@ -1,0 +1,12 @@
+.panel.water { flex-direction: row; align-items: center; gap: 18px; padding: 14px 20px; }
+.water > svg { flex: none; width: 64px; overflow: visible; }
+.water .level { transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.2, 1); }
+.water .wave { fill: var(--accent); animation: wave 5s linear infinite; }
+.water .wave.back { opacity: 0.5; animation: wave 8s linear infinite reverse; }
+@keyframes wave { to { transform: translateX(-80px); } }
+.water .between { min-height: 32px; }
+.water .between .link { min-height: 32px; }
+.water .sum { font-size: 30px; margin-bottom: 4px; }
+.water-buttons { display: flex; flex-direction: column-reverse; gap: 8px; }
+.water-buttons .add { background: var(--accent); color: var(--ink); }
+.water .field { display: flex; flex-direction: column; gap: 6px; }

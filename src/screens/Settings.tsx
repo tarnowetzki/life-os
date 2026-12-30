@@ -63,6 +63,11 @@ export function Settings({ updater }: { updater: Updater }) {
               {settings.kept(m.id) && <Switch on={settings.moduleOn(m.id)} label={m.name} onChange={(on) => void settings.setModule(m.id, on)} />}
             </div>
           ))}
+          <div className="module">
+            <i style={{ background: GROUP_COLOUR.body }} />
+            <div className="grow"><b>Water</b><small>The glass on your Today page</small></div>
+            <Switch on={settings.moduleOn('water')} label="Water" onChange={(on) => void settings.setModule('water', on)} />
+          </div>
         </div>
       </Panel>
 
