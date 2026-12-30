@@ -11,6 +11,7 @@ import { KNOWN } from '../modules/others';
 import { StatusLight } from '../screens/Sync';
 import { Dialog } from '../ui/parts';
 import { Sky } from '../ui/Sky';
+import { Pages } from '../ui/Pages';
 import { useSwipe } from '../ui/useSwipe';
 import { disconnect, openPhone, phone } from './backend';
 import { Connect } from './Connect';
@@ -87,7 +88,7 @@ export function App() {
     setMoneyMonth(null);
     setBook(null);
     setShelf(null);
-    window.scrollTo(0, 0);
+    if (to === page) window.scrollTo(0, 0);
   };
   const tabs: Tab[] = ['today', 'todo', 'goals', ...(settings.moduleOn('diet') ? ['diet' as const] : []), ...(settings.moduleOn('gym') ? ['gym' as const] : [])];
   /** The other pages are opened from Today, so they count as Today. */
@@ -129,9 +130,9 @@ export function App() {
       {store.error && <div className="alert" role="alert"><span className="grow">{store.error}</span><button className="link" onClick={() => store.fail(null)}>Close</button></div>}
       {(v.newer || store.hasNewer(KNOWN)) && <p className="notice small">Your laptop has a newer version. Close Life OS here and open it again to see everything.</p>}
       {v.clock !== null && <p className="notice small">The clock on this phone is wrong. Set it right, or older changes may count as newer ones.</p>}
-      <main key={`${page} ${!!night} ${!!adding} ${!!asked} ${!!logging} ${JSON.stringify(paying ?? book)}`}>
+      <Pages order={['today', 'sleep', 'mood', 'money', 'reading', 'deepwork', 'todo', 'goals', 'diet', 'gym']} id={night || adding || asked || logging || paying || book ? `${page} ${!!night} ${!!adding} ${!!asked} ${!!logging} ${JSON.stringify(paying ?? book)}` : page}>
         {night && sleep ? <Night first={night} close={() => go(page)} /> : logging && mood ? <Log logging={logging} close={() => log(null)} /> : asked && mood ? <CheckIn asked={asked} close={() => ask(null)} /> : paying && money ? <Amount asked={paying} open={pay} close={() => pay(null)} /> : book && reading ? <BookPage asked={book} open={read} close={() => read(null)} /> : page === 'deepwork' && settings.moduleOn('deepwork') ? <><header className="top"><h1>Deep work</h1>{light}</header><DeepWork /></> : page === 'goals' ? <><header className="top"><h1>Goals</h1>{light}</header><Goals /></> : page === 'todo' ? <Todo light={light} /> : page === 'diet' && diet ? (adding ? <AddFood adding={adding} close={() => food(null)} /> : <Diet light={light} day={dietDay} pick={setDietDay} open={food} />) : page === 'gym' && gym ? <Gym light={light} /> : page === 'sleep' && sleep ? <Sleep light={light} open={(day) => go('sleep', day)} level={level('sleep')} /> : page === 'mood' && mood ? <Mood light={light} open={ask} log={log} day={moodDay} pick={setMoodDay} level={level('mood')} /> : page === 'money' && money ? <Money light={light} open={pay} level={level('money')} month={moneyMonth} pick={setMoneyMonth} /> : page === 'reading' && reading ? <Reading light={light} open={read} level={level('reading')} shelf={shelf} pick={setShelf} /> : <Today light={light} go={go} fillNight={() => go('today', today())} ask={ask} log={log} />}
-      </main>
+      </Pages>
       <Timer say={setSaid} />
       {said && <div className="said" role="status">{said}</div>}
       <nav className="tabs" aria-label="Sections">

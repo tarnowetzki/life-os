@@ -12,6 +12,7 @@ import { Settings } from './screens/Settings';
 import { StatusLight } from './screens/Sync';
 import { Today, useDay } from './screens/Today';
 import { Sky } from './ui/Sky';
+import { Pages } from './ui/Pages';
 import { useSwipe } from './ui/useSwipe';
 import { Search } from './search/Search';
 import { Screen as Todo } from './todo/Screen';
@@ -24,7 +25,7 @@ export function App() {
   const updater = useUpdate();
   const [searching, setSearching] = useState(false);
   const [said, setSaid] = useState('');
-  const go = useCallback((to: string) => { setPage(to); window.scrollTo(0, 0); }, []);
+  const go = useCallback((to: string) => setPage(to), []);
 
   useEffect(() => {
     Promise.all([store.load(), startSync()]).then(() => { setReady(true); startSteps().catch((e) => store.fail(message(e))); }, (e) => setProblem(message(e)));
@@ -47,7 +48,8 @@ export function App() {
   }, [said]);
 
   const tabs = MODULES.filter((m) => m.built && settings.moduleOn(m.id));
-  useSwipe({ order: ['today', 'todo', 'goals', ...tabs.map((m) => m.id)], now: page.split('/')[0], go, say: setSaid, busy: !ready || focusOpen() });
+  const order = ['today', 'todo', 'goals', ...tabs.map((m) => m.id)];
+  useSwipe({ order, now: page.split('/')[0], go, say: setSaid, busy: !ready || focusOpen() });
 
   if (problem) {
     return (
@@ -88,9 +90,9 @@ export function App() {
       {store.error && (
         <div className="alert" role="alert"><span className="grow">{store.error}</span><button className="link" onClick={() => store.fail(null)}>Close</button></div>
       )}
-      <main key={page}>
+      <Pages id={page} order={[...order, 'settings']}>
         {Screen ? <><h1 className="hidden">{open.name}</h1><Screen /></> : page === 'todo' ? <><h1 className="hidden">To do</h1><Todo /></> : page.startsWith('goals') ? <><h1 className="hidden">Goals</h1><Goals adding={page === 'goals/new'} /></> : page === 'settings' ? <><h1 className="hidden">Settings</h1><Settings updater={updater} /></> : <Today go={go} first={page.split('/')[1] as 'plan' | 'block' | undefined} />}
-      </main>
+      </Pages>
       <Timer say={setSaid} />
       {searching && <Finder tabs={tabs} go={go} close={() => setSearching(false)} say={setSaid} />}
       {said && <div className="said" role="status">{said}</div>}

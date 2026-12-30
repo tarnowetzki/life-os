@@ -62,13 +62,19 @@ export function draw(c: HTMLCanvasElement, first: Look, on: { ready: () => void;
     g.compileShader(s);
     return s;
   };
-  function prepare(buf: ArrayBuffer) {
-    const d = new Uint32Array(buf, 0, 4);
-    n = { body: d[0], bone: d[1], bodyFaces: d[2], boneFaces: d[3] };
+  /** The graphics card takes a moment for this. Asking for the result too early would freeze the page until it's done. */
+  async function program() {
     const p = g.createProgram()!;
     g.attachShader(p, shader(g.VERTEX_SHADER, VS));
     g.attachShader(p, shader(g.FRAGMENT_SHADER, FS));
     g.linkProgram(p);
+    const quiet = g.getExtension('KHR_parallel_shader_compile');
+    if (quiet) while (!stopped && !g.getProgramParameter(p, quiet.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 16));
+    return p;
+  }
+  function prepare(buf: ArrayBuffer, p: WebGLProgram) {
+    const d = new Uint32Array(buf, 0, 4);
+    n = { body: d[0], bone: d[1], bodyFaces: d[2], boneFaces: d[3] };
     if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p) ?? 'shader');
     g.useProgram(p);
     u = Object.fromEntries(['m', 'q', 'h', 'gr', 'c1', 'c2', 'cw', 'mode', 'sc', 't', 'up'].map((k) => [k, g.getUniformLocation(p, k)]));
@@ -198,9 +204,9 @@ export function draw(c: HTMLCanvasElement, first: Look, on: { ready: () => void;
   eye.observe(c);
   const wake = () => next();
   document.addEventListener('visibilitychange', wake);
-  load().then((buf) => {
+  Promise.all([load(), program()]).then(([buf, p]) => {
     if (stopped) return;
-    prepare(buf);
+    prepare(buf, p);
     ready = true;
     on.ready();
     next();

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
-import { settings } from '../core/settings';
+import { calm } from './Pages';
 import { GROUP_COLOUR, type LifeModule, type TodayItem } from '../core/modules';
 
 const C = { x: 500, y: 410 };
@@ -18,7 +18,6 @@ const turned = (p: { x: number; y: number }, a: number) => {
   const u = (p.x - C.x) / R.x, v = (p.y - C.y) / R.y, c = Math.cos(a), s = Math.sin(a);
   return { x: Math.round((C.x + (u * c - v * s) * R.x) * 10) / 10, y: Math.round((C.y + (u * s + v * c) * R.y) * 10) / 10 };
 };
-const calm = () => !settings.effects() || matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Kept while another page is open, so the map doesn't jump back. */
 let turn = 0;
 

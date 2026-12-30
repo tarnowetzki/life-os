@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { settings } from '../../core/settings';
+import { whenStill } from '../../ui/Pages';
 import { draw } from './figure';
 import type { Muscle } from './logic';
 import { Body } from './parts';
@@ -17,15 +18,19 @@ export function Body3D({ label, heat, flat, over, onOver, facing, xray = false, 
   const look = { heat, over: over ?? picked, facing, xray, grow, moving };
   const say = useRef(onOver);
   say.current = onOver;
+  const latest = useRef(look);
+  latest.current = look;
   useEffect(() => {
     let kept: Muscle | null = null;
-    body.current = draw(canvas.current!, look, {
-      ready: () => setState('ready'), failed: () => setState('failed'),
-      over: (m) => say.current(m ?? kept),
-      pick: (m) => { kept = m; setPicked(m); say.current(m); },
+    const off = whenStill(() => {
+      body.current = draw(canvas.current!, latest.current, {
+        ready: () => setState('ready'), failed: () => setState('failed'),
+        over: (m) => say.current(m ?? kept),
+        pick: (m) => { kept = m; setPicked(m); say.current(m); },
+      });
+      if (!body.current) setState('failed');
     });
-    if (!body.current) setState('failed');
-    return () => { body.current?.stop(); body.current = null; };
+    return () => { off(); body.current?.stop(); body.current = null; };
     // It is made once. Everything that changes later goes through `set` below.
   }, []);
   useEffect(() => { body.current?.set(look); });
