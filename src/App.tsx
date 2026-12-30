@@ -12,6 +12,7 @@ import { Settings } from './screens/Settings';
 import { StatusLight } from './screens/Sync';
 import { Today, useDay } from './screens/Today';
 import { Sky } from './ui/Sky';
+import { useSwipe } from './ui/useSwipe';
 import { Search } from './search/Search';
 import { Screen as Todo } from './todo/Screen';
 
@@ -45,6 +46,9 @@ export function App() {
     return () => clearTimeout(t);
   }, [said]);
 
+  const tabs = MODULES.filter((m) => m.built && settings.moduleOn(m.id));
+  useSwipe({ order: ['today', 'todo', 'goals', ...tabs.map((m) => m.id)], now: page.split('/')[0], go, say: setSaid, busy: !ready || focusOpen() });
+
   if (problem) {
     return (
       <main className="problem">
@@ -55,7 +59,6 @@ export function App() {
   }
   if (!ready) return null;
 
-  const tabs = MODULES.filter((m) => m.built && settings.moduleOn(m.id));
   const open = tabs.find((m) => m.id === page);
   const Screen = open?.built?.Screen;
   const tab = (id: string, name: string) => (

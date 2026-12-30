@@ -14,4 +14,6 @@ export const settings = {
   setModule: (id: string, on: boolean) => set(`module:${id}`, on),
   effects: () => get('effects', true),
   setEffects: (on: boolean) => set('effects', on),
+  swipe: () => get('swipe', true),
+  setSwipe: (on: boolean) => set('swipe', on),
 };

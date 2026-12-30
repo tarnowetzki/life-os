@@ -118,10 +118,14 @@ export function Settings({ updater }: { updater: Updater }) {
         </div>
       </Panel>
 
-      <Panel title="Effects">
+      <Panel title="Effects and gestures">
         <div className="module">
           <div className="grow"><b>Motion and glow</b><small>Switch off for a calmer screen</small></div>
           <Switch on={settings.effects()} label="Motion and glow" onChange={(on) => void settings.setEffects(on)} />
+        </div>
+        <div className="module">
+          <div className="grow"><b>Swipe between tabs</b><small>Two fingers on the touchpad, one on your phone. Ctrl+Tab always works</small></div>
+          <Switch on={settings.swipe()} label="Swipe between tabs" onChange={(on) => void settings.setSwipe(on)} />
         </div>
         <p className="muted small">{sync.view.on ? 'Life OS goes online to sync with your Google Drive and to look for updates.' : 'Everything you enter stays on this laptop. Life OS only goes online to look for updates.'}</p>
       </Panel>

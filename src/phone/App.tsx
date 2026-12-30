@@ -11,6 +11,7 @@ import { KNOWN } from '../modules/others';
 import { StatusLight } from '../screens/Sync';
 import { Dialog } from '../ui/parts';
 import { Sky } from '../ui/Sky';
+import { useSwipe } from '../ui/useSwipe';
 import { disconnect, openPhone, phone } from './backend';
 import { Connect } from './Connect';
 import { AddFood, Diet, type Adding } from './Diet';
@@ -28,6 +29,8 @@ import { Night, Sleep } from './Sleep';
 import { Today } from './Today';
 import { Todo } from './Todo';
 
+const NAMES = { today: 'Today', todo: 'To do', goals: 'Goals', diet: 'Diet', gym: 'Gym' };
+type Tab = keyof typeof NAMES;
 export type Page = 'today' | 'todo' | 'gym' | 'sleep' | 'diet' | 'mood' | 'money' | 'reading' | 'goals' | 'deepwork';
 
 /** Two pages with the same entries would write over each other, so only one may be open. */
@@ -72,13 +75,6 @@ export function App() {
     })().catch((e) => setProblem(message(e)));
   }, []);
 
-  if (problem) return <main className="connect"><h1>Life OS could not open</h1><p>{problem}</p></main>;
-  if (!ready) return null;
-  const v = sync.view;
-  if (!v.on || scan) return <Connect gone={v.gone} back={v.on ? () => setScan(false) : undefined} done={() => setScan(false)} />;
-
-  const gym = settings.moduleOn('gym'), sleep = settings.moduleOn('sleep'), diet = settings.moduleOn('diet'), mood = settings.moduleOn('mood'), money = settings.moduleOn('money'), reading = settings.moduleOn('reading');
-  const level = (id: Page) => levelFor(MODULES.find((m) => m.id === id)!.built!.xp(today())).level;
   const go = (to: Page, fill: Day | null = null) => {
     setPage(to);
     setNight(fill);
@@ -93,6 +89,19 @@ export function App() {
     setShelf(null);
     window.scrollTo(0, 0);
   };
+  const tabs: Tab[] = ['today', 'todo', 'goals', ...(settings.moduleOn('diet') ? ['diet' as const] : []), ...(settings.moduleOn('gym') ? ['gym' as const] : [])];
+  /** The other pages are opened from Today, so they count as Today. */
+  const tab: Tab = tabs.find((t) => t === page) ?? 'today';
+  // From one of those, a swipe goes back to Today, or on to the next tab.
+  useSwipe({ order: tab === page ? tabs : ['today', page, ...tabs.slice(1)], now: page, go: (to) => go(to as Page), say: setSaid, busy: !ready || !!(night || asked || logging || adding || paying || book) || focusOpen() });
+
+  if (problem) return <main className="connect"><h1>Life OS could not open</h1><p>{problem}</p></main>;
+  if (!ready) return null;
+  const v = sync.view;
+  if (!v.on || scan) return <Connect gone={v.gone} back={v.on ? () => setScan(false) : undefined} done={() => setScan(false)} />;
+
+  const gym = settings.moduleOn('gym'), sleep = settings.moduleOn('sleep'), diet = settings.moduleOn('diet'), mood = settings.moduleOn('mood'), money = settings.moduleOn('money'), reading = settings.moduleOn('reading');
+  const level = (id: Page) => levelFor(MODULES.find((m) => m.id === id)!.built!.xp(today())).level;
   const food = (a: Adding | null) => {
     setAdding(a);
     window.scrollTo(0, 0);
@@ -126,8 +135,8 @@ export function App() {
       <Timer say={setSaid} />
       {said && <div className="said" role="status">{said}</div>}
       <nav className="tabs" aria-label="Sections">
-        {(['today', 'todo', ...(diet ? ['diet'] : []), ...(gym ? ['gym'] : [])] as ('today' | 'todo' | 'diet' | 'gym')[]).map((id) => (
-          <button key={id} aria-current={page === id || (id === 'today' && ['sleep', 'mood', 'money', 'reading', 'goals', 'deepwork'].includes(page)) ? 'page' : undefined} onClick={() => go(id)}>{{ today: 'Today', todo: 'To do', diet: 'Diet', gym: 'Gym' }[id]}</button>
+        {tabs.map((id) => (
+          <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>{NAMES[id]}</button>
         ))}
       </nav>
       {info && <Info close={() => setInfo(false)} scan={() => { setInfo(false); setScan(true); }} />}

@@ -132,7 +132,7 @@ export function Workout({ kinds, picked, onPick, finished, onFinished, see, past
 
   return (
     <>
-      <div className="gym-main">
+      <div className="gym-main" data-kept={past ? undefined : ''}>
         {kinds}
         <div className="gym-title">
           <div>
