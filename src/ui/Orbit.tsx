@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { settings } from '../core/settings';
 import { GROUP_COLOUR, type LifeModule, type TodayItem } from '../core/modules';
 
 const C = { x: 500, y: 410 };
@@ -6,8 +7,20 @@ const STARS = Array.from({ length: 72 }, (_, i) => `M${(41 + i * 173) % 1000} ${
 
 const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => {
   const dx = b.x - a.x, dy = b.y - a.y;
-  return `M${a.x} ${a.y}Q${Math.round((a.x + b.x) / 2 - dy * 0.14)} ${Math.round((a.y + b.y) / 2 + dx * 0.14)} ${b.x} ${b.y}`;
+  return `M${a.x} ${a.y}Q${((a.x + b.x) / 2 - dy * 0.14).toFixed(1)} ${((a.y + b.y) / 2 + dx * 0.14).toFixed(1)} ${b.x} ${b.y}`;
 };
+
+/** The outer orbit. Everything turns along ellipses of this shape, so nothing leaves the picture and neighbours stay neighbours. */
+const R = { x: 425, y: 335 };
+/** One full turn in seconds. */
+const TURN = 300;
+const turned = (p: { x: number; y: number }, a: number) => {
+  const u = (p.x - C.x) / R.x, v = (p.y - C.y) / R.y, c = Math.cos(a), s = Math.sin(a);
+  return { x: Math.round((C.x + (u * c - v * s) * R.x) * 10) / 10, y: Math.round((C.y + (u * s + v * c) * R.y) * 10) / 10 };
+};
+const calm = () => !settings.effects() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Kept while another page is open, so the map doesn't jump back. */
+let turn = 0;
 
 const point = (turn: number, r: number) => {
   const a = turn * 2 * Math.PI - Math.PI / 2;
@@ -44,7 +57,7 @@ function places(gems: Gem[], nodes: Node[]) {
     seen.set(key, i + 1);
     // Above the circle first, then to both sides. The name sits below it.
     const a = home ? -Math.PI / 2 + Math.ceil(i / 2) * (i % 2 ? 0.62 : -0.62) : -Math.PI / 3 + i * 0.4, r = home ? 52 : 168;
-    return { ...g, x: (home ?? C).x + r * Math.cos(a), y: (home ?? C).y + r * Math.sin(a) };
+    return { ...g, home, dx: r * Math.cos(a), dy: r * Math.sin(a) };
   });
 }
 
@@ -71,6 +84,75 @@ export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick, g
     if (fresh) setPulse((p) => ({ id: fresh.module, n: (p?.n ?? 0) + 1 }));
   }, [items]);
 
+  const wrap = useRef<HTMLDivElement>(null), layer = useRef<SVGSVGElement>(null);
+  const held = useRef<{ at: number; from: number; moved: boolean } | null>(null);
+  const spots = useRef(nodes);
+  spots.current = nodes;
+  /** Puts everything where the turn says. Done outside of React, because it happens many times a second. */
+  const place = () => {
+    const el = wrap.current;
+    if (!el) return;
+    const at = new Map(spots.current.map((n) => [n.id, turned(n, turn)]));
+    const put = (b: HTMLElement, x: number, y: number) => { b.style.left = `${x / 10}%`; b.style.top = `${(y / 820) * 100}%`; };
+    for (const b of el.querySelectorAll<HTMLElement>('[data-node]')) { const p = at.get(b.dataset.node!); if (p) put(b, p.x, p.y); }
+    for (const b of el.querySelectorAll<HTMLElement>('[data-dx]')) { const p = at.get(b.dataset.home ?? '') ?? C; put(b, p.x + Number(b.dataset.dx), p.y + Number(b.dataset.dy)); }
+    for (const n of spots.current) {
+      const d = curve(at.get(n.parent ?? '') ?? C, at.get(n.id)!);
+      for (const p of el.querySelectorAll(`[data-to="${n.id}"]`)) p.setAttribute('d', d);
+    }
+  };
+  useEffect(place);
+  useEffect(() => {
+    let id = 0, last = 0;
+    const frame = (now: number) => {
+      id = requestAnimationFrame(frame);
+      if (now - last < 30) return;
+      const s = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      // Something under the pointer or picked with the keyboard has to stay put.
+      if (calm() || held.current || wrap.current?.querySelector(':is(.node, .gem):is(:hover, :focus-visible)')) return;
+      turn += (s / TURN) * 2 * Math.PI;
+      place();
+    };
+    id = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    const n = pulse && spots.current.find((x) => x.id === pulse.id);
+    if (!n || calm()) return;
+    const from = turned(n, turn);
+    for (let i = 0; i < 12; i++) {
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('r', String(2.5 + Math.random() * 3));
+      dot.setAttribute('fill', '#ffd9a0');
+      layer.current?.append(dot);
+      const off = () => (Math.random() - 0.5) * 90, mid = { x: (from.x + C.x) / 2 + off(), y: (from.y + C.y) / 2 + off() };
+      const go = dot.animate([
+        { transform: `translate(${from.x}px, ${from.y}px)`, opacity: 0 },
+        { transform: `translate(${mid.x}px, ${mid.y}px)`, opacity: 1 },
+        { transform: `translate(${C.x}px, ${C.y}px)`, opacity: 0.2 },
+      ], { duration: 700 + Math.random() * 500, delay: i * 35, easing: 'ease-in', fill: 'both' });
+      go.onfinish = go.oncancel = () => dot.remove();
+    }
+  }, [pulse]);
+
+  const angle = (e: PointerEvent) => {
+    const b = wrap.current!.getBoundingClientRect();
+    return Math.atan2(((e.clientY - b.top) / b.height * 820 - C.y) / R.y, ((e.clientX - b.left) / b.width * 1000 - C.x) / R.x);
+  };
+  const grab = (e: PointerEvent) => { if (e.button === 0) held.current = { at: angle(e), from: turn, moved: false }; };
+  const drag = (e: PointerEvent) => {
+    const h = held.current;
+    if (!h) return;
+    if (!(e.buttons & 1)) return void (held.current = null);
+    const by = angle(e) - h.at;
+    if (!h.moved && Math.abs(Math.atan2(Math.sin(by), Math.cos(by))) < 0.03) return;
+    h.moved = true;
+    turn = h.from + by;
+    place();
+  };
+
   const find = (id?: string) => nodes.find((n) => n.id === id);
   const path = (n: Node) => curve(find(n.parent) ?? C, n);
   const lit = pulse && find(pulse.id);
@@ -85,7 +167,13 @@ export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick, g
   };
 
   return (
-    <div className="orbit" onMouseMove={tilt} onMouseLeave={() => lean(0, 0)}>
+    <div
+      className="orbit" ref={wrap} onMouseMove={tilt} onMouseLeave={() => lean(0, 0)} onPointerDown={grab} onPointerMove={drag}
+      onPointerLeave={() => (held.current = null)}
+      // Letting go after a drag must not open what happens to be under the pointer.
+      onClickCapture={(e) => { if (held.current?.moved) e.stopPropagation(); held.current = null; }}
+      onPointerUp={() => setTimeout(() => (held.current = null))}
+    >
       <div className="stage" ref={stage}>
         <svg viewBox="0 0 1000 820" aria-hidden="true">
           <defs>
@@ -104,13 +192,13 @@ export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick, g
           ))}
           {nodes.map((n) => (
             <g key={n.id} fill="none" stroke={GROUP_COLOUR[n.group]} className={n.built ? '' : 'later'}>
-              <path d={path(n)} strokeWidth="9" opacity=".1" />
-              <path d={path(n)} strokeWidth="1.8" opacity=".75" />
+              <path data-to={n.id} d={path(n)} strokeWidth="9" opacity=".1" />
+              <path data-to={n.id} d={path(n)} strokeWidth="1.8" opacity=".75" />
             </g>
           ))}
-          {lit && <path key={pulse.n} className="run" pathLength={200} d={path(lit)} />}
+          {lit && <path key={pulse.n} className="run" pathLength={200} data-to={lit.id} d={path(lit)} />}
         </svg>
-        <svg className="lift" viewBox="0 0 1000 820" role="img" aria-label={items.length ? `${done} of ${items.length} done today` : 'Nothing to do today yet'}>
+        <svg className="lift" ref={layer} viewBox="0 0 1000 820" role="img" aria-label={items.length ? `${done} of ${items.length} done today` : 'Nothing to do today yet'}>
           <circle cx={C.x} cy={C.y} r="126" fill="#02040d" />
           <circle className="breathe" cx={C.x} cy={C.y} r="112" fill="url(#core)" opacity={0.15 + (items.length ? done / items.length : 0) * 0.7} />
           <path d={TICKS} stroke="#4a6dba" strokeWidth="1.2" />
@@ -123,7 +211,7 @@ export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick, g
           <text x={C.x} y="458" textAnchor="middle" className="of">{items.length ? `of ${items.length} done` : 'done today'}</text>
         </svg>
         {places(gems, nodes).map((g) => (
-          <button key={g.id} className="gem" style={{ left: `${g.x / 10}%`, top: `${(g.y / 820) * 100}%` }} title={`Goal reached: ${g.name}`} aria-label={`Goal reached: ${g.name}`} onClick={onGem}>
+          <button key={g.id} className="gem" data-home={g.home?.id} data-dx={g.dx} data-dy={g.dy} title={`Goal reached: ${g.name}`} aria-label={`Goal reached: ${g.name}`} onClick={onGem}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L15.2 8.8L23 12L15.2 15.2L12 23L8.8 15.2L1 12L8.8 8.8Z" /></svg>
           </button>
         ))}
@@ -134,7 +222,7 @@ export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick, g
             <button
               key={n.id}
               className={`node ${n.built ? '' : 'later'}`}
-              style={{ left: `${n.x / 10}%`, top: `${(n.y / 820) * 100}%` }}
+              data-node={n.id}
               aria-pressed={picked === n.id}
               aria-label={n.built ? `${n.name}, level ${n.level}` : `${n.name}, arrives in a later version`}
               onClick={() => onPick(n.id)}
