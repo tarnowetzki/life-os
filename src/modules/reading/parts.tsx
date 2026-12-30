@@ -12,7 +12,7 @@ export type Asked =
   | { kind: 'edit'; id?: string; state?: State };
 export type Open = (a: Asked) => void;
 
-export const BLUE = '#74c8ff', PURPLE = '#b3adff', ORANGE = '#ffbf96';
+export const BLUE = '#6fd6ff', PURPLE = '#c3a2ff', ORANGE = '#ffc06a';
 export const whole = (text: string, most = 5) => text.replace(/\D/g, '').slice(0, most);
 
 export const Cover = ({ title, width }: { title: string; width: number }) => (
@@ -105,7 +105,7 @@ export function Chart({ now, range, width: W, height: H }: { now: Day; range: Ra
           return (
             <g key={b.key} onMouseEnter={() => setOver(i)} onMouseLeave={() => setOver(null)} onClick={() => setOver(i)}>
               <rect x={x} y="0" width={slot} height={H} fill={over === i ? '#ffffff0c' : 'transparent'} />
-              {([['read', b.read, BLUE], ['guessed', b.guessed, '#3d7ea6'], ['listened', b.listened, PURPLE]] as const).map(([k, n, colour]) => {
+              {([['read', b.read, BLUE], ['guessed', b.guessed, '#3b87a6'], ['listened', b.listened, PURPLE]] as const).map(([k, n, colour]) => {
                 if (!n) return null;
                 const y = at((sum += n)), h = (n / max) * (B - 10);
                 return <rect key={k} x={x + w} y={y} width={bar} height={Math.max(1, h - 1)} rx={Math.min(4, h / 2)} fill={colour} />;
@@ -120,7 +120,7 @@ export function Chart({ now, range, width: W, height: H }: { now: Day; range: Ra
   );
 }
 
-const SHADES = ['', '#2c5f7d', '#4c97c4', BLUE];
+const SHADES = ['', '#265a75', '#47a3c6', BLUE];
 /** Five weeks, and what was read on the day that is picked. */
 export function Consistency({ now, open }: { now: Day; open: Open }) {
   const [picked, setPicked] = useState(now);

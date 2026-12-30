@@ -8,6 +8,7 @@ import { MODULES } from '../modules';
 import { KNOWN } from '../modules/others';
 import { StatusLight } from '../screens/Sync';
 import { Dialog } from '../ui/parts';
+import { Sky } from '../ui/Sky';
 import { disconnect, openPhone, phone } from './backend';
 import { Connect } from './Connect';
 import { AddFood, Diet, type Adding } from './Diet';
@@ -107,6 +108,7 @@ export function App() {
   const light = <button className="sync-tab" onClick={() => setInfo(true)}><StatusLight />{statusText(v)}</button>;
   return (
     <div className={`phone ${settings.effects() ? '' : 'calm'}`}>
+      <Sky moving={settings.effects()} />
       {store.error && <div className="alert" role="alert"><span className="grow">{store.error}</span><button className="link" onClick={() => store.fail(null)}>Close</button></div>}
       {(v.newer || store.hasNewer(KNOWN)) && <p className="notice small">Your laptop has a newer version. Close Life OS here and open it again to see everything.</p>}
       {v.clock !== null && <p className="notice small">The clock on this phone is wrong. Set it right, or older changes may count as newer ones.</p>}

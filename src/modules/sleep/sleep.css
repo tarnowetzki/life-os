@@ -14,6 +14,6 @@
 .goal { display: flex; flex-direction: column; gap: 10px; }
 .goal > div:not([class]) { display: flex; justify-content: space-between; }
 .goal > .link { align-self: flex-start; padding: 0; }
-.bedtime { fill: #b3adff; opacity: 0.13; }
-.bedtime-line { stroke: #b3adff; stroke-dasharray: 4 5; }
+.bedtime { fill: #c3a2ff; opacity: 0.13; }
+.bedtime-line { stroke: #c3a2ff; stroke-dasharray: 4 5; }
 .night-slot { cursor: pointer; }

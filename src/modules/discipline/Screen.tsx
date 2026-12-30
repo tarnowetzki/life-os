@@ -56,7 +56,7 @@ export function Screen() {
           return (
             <div className="habit" key={h.id}>
               <button className="item" aria-pressed={on} onClick={() => void data.setCheck(h.id, day, !on)}>
-                <Tick on={on} colour="#b3adff" />
+                <Tick on={on} colour="#c3a2ff" />
                 <span className="grow"><b>{h.name}</b><small>{noteFor(h, done, day)}</small></span>
                 <span className="figure">{p === null ? 'New' : `${p}%`}</span>
               </button>

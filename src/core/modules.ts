@@ -3,10 +3,10 @@ import type { Day } from './dates';
 
 export type Group = 'body' | 'self' | 'mind' | 'work';
 export const GROUP_COLOUR: Record<Group, string> = {
-  body: '#7fe3d1',
-  self: '#b3adff',
-  mind: '#74c8ff',
-  work: '#ffbf96',
+  body: '#5f95ff',
+  self: '#c3a2ff',
+  mind: '#6fd6ff',
+  work: '#ffc06a',
 };
 
 /** One thing to do today, shown on the Today page and as one part of the ring. */

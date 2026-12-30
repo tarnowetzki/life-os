@@ -9,6 +9,7 @@ import { MODULES } from './modules';
 import { Settings } from './screens/Settings';
 import { StatusLight } from './screens/Sync';
 import { Today, useDay } from './screens/Today';
+import { Sky } from './ui/Sky';
 import { Search } from './search/Search';
 import { Screen as Todo } from './todo/Screen';
 
@@ -61,6 +62,7 @@ export function App() {
 
   return (
     <div className={`app ${settings.effects() ? '' : 'calm'}`}>
+      <Sky moving={settings.effects()} />
       <nav aria-label="Sections">
         <span className="logo">Life OS</span>
         {tab('today', 'Today')}

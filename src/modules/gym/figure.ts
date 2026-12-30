@@ -39,7 +39,7 @@ vec3 warm=cw*vec3(1.,.72,.55)*b*(.18+.82*o)+vec3(1.,.9,.75)*s*.55*o+cw*rim*.7+c2
 vec3 k=mix(dark,warm*(.62+.5*e.x),smoothstep(0.,.75,e.x));
 k+=mix(c2,cw,e.x)*e.y*(.16+.7*f)*(.75+.25*sin(t*4.));k+=c2*line*1.4;
 gl_FragColor=vec4(k,1.);}`;
-const COLOURS = [[0.02, 0.62, 0.56], [0.62, 1, 0.92], [1, 0.74, 0.33]];
+const COLOURS = [[0.04, 0.24, 1], [0.45, 0.72, 1], [1, 0.56, 0.16]];
 
 let file: Promise<ArrayBuffer> | undefined;
 /** Loaded once, the first time a body is shown. */

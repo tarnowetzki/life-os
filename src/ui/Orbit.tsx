@@ -90,15 +90,15 @@ export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick, g
         <svg viewBox="0 0 1000 820" aria-hidden="true">
           <defs>
             <radialGradient id="core">
-              <stop offset="0" stopColor="#c9fff2" />
-              <stop offset=".5" stopColor="#3fae9f" stopOpacity=".45" />
-              <stop offset="1" stopColor="#061216" stopOpacity="0" />
+              <stop offset="0" stopColor="#d5e3ff" />
+              <stop offset=".5" stopColor="#3f7dff" stopOpacity=".45" />
+              <stop offset="1" stopColor="#02040d" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <path d={STARS} stroke="#3d6770" strokeWidth="2.4" strokeLinecap="round" />
+          <path d={STARS} stroke="#3d5da8" strokeWidth="2.4" strokeLinecap="round" />
           {[[262, 212], [425, 335]].map(([rx, ry]) => (
             <g key={rx} fill="none">
-              <ellipse cx={C.x} cy={C.y} rx={rx} ry={ry} stroke="#1c3b42" />
+              <ellipse cx={C.x} cy={C.y} rx={rx} ry={ry} stroke="#1d3270" />
               <ellipse className="drift" pathLength={1000} cx={C.x} cy={C.y} rx={rx} ry={ry} />
             </g>
           ))}
@@ -111,13 +111,13 @@ export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick, g
           {lit && <path key={pulse.n} className="run" pathLength={200} d={path(lit)} />}
         </svg>
         <svg className="lift" viewBox="0 0 1000 820" role="img" aria-label={items.length ? `${done} of ${items.length} done today` : 'Nothing to do today yet'}>
-          <circle cx={C.x} cy={C.y} r="126" fill="#061216" />
+          <circle cx={C.x} cy={C.y} r="126" fill="#02040d" />
           <circle className="breathe" cx={C.x} cy={C.y} r="112" fill="url(#core)" opacity={0.15 + (items.length ? done / items.length : 0) * 0.7} />
-          <path d={TICKS} stroke="#4c7a80" strokeWidth="1.2" />
-          <circle cx={C.x} cy={C.y} r="125" fill="none" stroke="#1f3c43" strokeWidth="4" />
+          <path d={TICKS} stroke="#4a6dba" strokeWidth="1.2" />
+          <circle cx={C.x} cy={C.y} r="125" fill="none" stroke="#1f3162" strokeWidth="4" />
           <circle className="rank-ring" cx={C.x} cy={C.y} r="125" pathLength={100} fill="none" stroke={rankColour} strokeWidth="4" strokeDasharray={`${rankPercent} 100`} transform={`rotate(-90 ${C.x} ${C.y})`} />
           {(items.length ? items : [null]).map((i, k) => (
-            <path key={i ? `${i.module}/${i.key}` : 'empty'} className="part" d={arc(k, items.length || 1)} fill="none" strokeLinecap="round" stroke={i?.done ? '#7fe3d1' : '#1f3c43'} strokeWidth={i?.done ? 11 : 7} />
+            <path key={i ? `${i.module}/${i.key}` : 'empty'} className="part" d={arc(k, items.length || 1)} fill="none" strokeLinecap="round" stroke={i?.done ? '#ffc06a' : '#1f3162'} strokeWidth={i?.done ? 11 : 7} />
           ))}
           <text x={C.x} y="428" textAnchor="middle" className="count">{done}</text>
           <text x={C.x} y="458" textAnchor="middle" className="of">{items.length ? `of ${items.length} done` : 'done today'}</text>
@@ -142,7 +142,7 @@ export function Orbit({ nodes, items, rankPercent, rankColour, picked, onPick, g
               <span
                 key={hit ? pulse!.n : 0}
                 className={`ring ${hit ? 'hit' : ''}`}
-                style={{ background: `conic-gradient(${colour} ${n.built ? n.ring ?? n.percent : 0}%, #1f3c43 0)`, boxShadow: picked === n.id ? `0 0 0 4px #061216, 0 0 0 6px ${colour}` : undefined }}
+                style={{ background: `conic-gradient(${colour} ${n.built ? n.ring ?? n.percent : 0}%, #1f3162 0)`, boxShadow: picked === n.id ? `0 0 0 4px #02040d, 0 0 0 6px ${colour}` : undefined }}
               >
                 <span>{n.built ? n.level : <Lock />}</span>
               </span>

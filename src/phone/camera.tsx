@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 export type Look = (picture: ImageData) => Promise<string | null>;
 
 export const Corners = () => (
-  <svg viewBox="0 0 200 200" fill="none" stroke="#7fe3d1" strokeWidth="5" strokeLinecap="round" aria-hidden="true"><path d="M4 50V4H50M150 4H196V50M196 150V196H150M50 196H4V150" /></svg>
+  <svg viewBox="0 0 200 200" fill="none" stroke="#8fb8ff" strokeWidth="5" strokeLinecap="round" aria-hidden="true"><path d="M4 50V4H50M150 4H196V50M196 150V196H150M50 196H4V150" /></svg>
 );
 
 /** Makes a picture small enough to be quick. */

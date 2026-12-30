@@ -7,7 +7,7 @@ import { columns, find, goalOn, inGrams, MEAL_NAME, MEALS, onePortion, recent, s
 import './diet.css';
 
 export const n = (v: number) => Math.round(v).toLocaleString('en-GB');
-const COLOUR = { protein: '#b3adff', carbs: '#74c8ff', fat: '#ffbf96' };
+const COLOUR = { protein: '#c3a2ff', carbs: '#6fd6ff', fat: '#ffc06a' };
 const NAME = { protein: 'Protein', carbs: 'Carbs', fat: 'Fat' };
 const KEYS = ['protein', 'carbs', 'fat'] as const;
 const text = (v?: number) => (v === undefined ? '' : String(v));
@@ -19,8 +19,8 @@ export function Balance({ day, size }: { day: Day; size: number }) {
   return (
     <div className="balance">
       <svg viewBox="0 0 140 140" width={size} height={size} role="img" aria-label={`${n(t.kcal)} kcal eaten${goal?.kcal ? ` of ${n(goal.kcal)}` : ''}`}>
-        <circle cx="70" cy="70" r="60" fill="none" stroke="#1f3c43" strokeWidth="11" />
-        {!!goal?.kcal && t.kcal > 0 && <circle className="fill" cx="70" cy="70" r="60" fill="none" stroke="#7fe3d1" strokeWidth="11" strokeLinecap="round" pathLength={100} strokeDasharray={`${Math.min(100, (t.kcal / goal.kcal) * 100)} 100`} transform="rotate(-90 70 70)" />}
+        <circle cx="70" cy="70" r="60" fill="none" stroke="#1f3162" strokeWidth="11" />
+        {!!goal?.kcal && t.kcal > 0 && <circle className="fill" cx="70" cy="70" r="60" fill="none" stroke="#8fb8ff" strokeWidth="11" strokeLinecap="round" pathLength={100} strokeDasharray={`${Math.min(100, (t.kcal / goal.kcal) * 100)} 100`} transform="rotate(-90 70 70)" />}
         <text x="70" y="75" className="balance-sum">{n(Math.abs(left ?? t.kcal))}</text>
         <text x="70" y="95">{left === null ? 'kcal' : left < 0 ? 'kcal over' : 'kcal left'}</text>
       </svg>

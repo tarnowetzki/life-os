@@ -175,7 +175,7 @@ function Climb({ past, all, e, unit, days, now, rank, steps }: { past: Past[]; a
     <>
       <div className="plot" onMouseMove={(ev) => setHot(nearest(ev, xs))} onMouseLeave={() => setHot(null)}>
         <svg viewBox="0 0 900 390" role="img" aria-label={describe(past, e, unit)}>
-          <defs><linearGradient id="climb-wash" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#1fa593" stopOpacity=".3" /><stop offset="1" stopColor="#1fa593" stopOpacity="0" /></linearGradient></defs>
+          <defs><linearGradient id="climb-wash" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#3f7dff" stopOpacity=".3" /><stop offset="1" stopColor="#3f7dff" stopOpacity="0" /></linearGradient></defs>
           {bands.map((b) => (
             <g key={b.name}>
               <rect x="48" y={b.top} width="840" height={b.height} fill={b.mid} opacity=".09" />
@@ -187,7 +187,7 @@ function Climb({ past, all, e, unit, days, now, rank, steps }: { past: Past[]; a
           {goal && <><path d={`M48 ${y(goal.at)}H888`} className="goal" /><text x="884" y={y(goal.at) - 7} textAnchor="end" className="strong">{goal.name} at {f1(goal.at)} kg</text></>}
           {past.length > 1 && <path d={`${line}L${xs.at(-1)} ${FLOOR}L${xs[0]} ${FLOOR}Z`} fill="url(#climb-wash)" />}
           <path d={line} className="climb-line" />
-          {past.length === 1 && <circle cx={xs[0]} cy={y(n[0])} r="5" fill="#2fc0ab" />}
+          {past.length === 1 && <circle cx={xs[0]} cy={y(n[0])} r="5" fill="#5a93ff" />}
           {records.map((i) => <path key={i} d={`M${xs[i]} ${y(n[i]) - 7}l7 7l-7 7l-7 -7Z`} className="record" />)}
           {hot !== null && past[hot] && <><path d={`M${xs[hot]} 14V${FLOOR}`} className="cross" /><circle cx={xs[hot]} cy={y(n[hot])} r="6" className="record" /></>}
         </svg>
@@ -325,8 +325,8 @@ function Numbers({ past, all, e, unit, bodyWeight, days, now }: { past: Past[]; 
 
 const Icon = ({ view }: { view: View }) => (
   <svg width="54" height="40" viewBox="0 0 54 40" aria-hidden="true">
-    {view === 'climb' && <><path d="M2 13H52M2 27H52" stroke="#3b636b" /><path d="M3 35L14 29L23 31L33 18L42 20L51 6" className="live-dash solid" /></>}
-    {view === 'sets' && [[4, 3, '#2f7a74'], [15, 4, '#2f7a74'], [26, 3, '#52b3a4'], [37, 4, '#52b3a4'], [48, 3, '#c9fff2']].map(([x, n, c]) => Array.from({ length: +n }, (_, i) => <rect key={`${x}-${i}`} x={+x - 3} y={29 - i * 9} width="7" height="7" rx="1.5" fill={String(c)} />))}
-    {view === 'grid' && [5, 4, 3, 2, 1].map((n, c) => Array.from({ length: 4 }, (_, r) => <rect key={`${n}-${r}`} x={2 + c * 10.5} y={30 - r * 9.5} width="8.5" height="7.5" rx="1.5" fill={r < n - 1 ? (r === n - 2 ? '#7fe3d1' : '#2f7a74') : '#17353c'} />))}
+    {view === 'climb' && <><path d="M2 13H52M2 27H52" stroke="#3f63ac" /><path d="M3 35L14 29L23 31L33 18L42 20L51 6" className="live-dash solid" /></>}
+    {view === 'sets' && [[4, 3, '#2c54a8'], [15, 4, '#2c54a8'], [26, 3, '#5a8ff0'], [37, 4, '#5a8ff0'], [48, 3, '#d5e3ff']].map(([x, n, c]) => Array.from({ length: +n }, (_, i) => <rect key={`${x}-${i}`} x={+x - 3} y={29 - i * 9} width="7" height="7" rx="1.5" fill={String(c)} />))}
+    {view === 'grid' && [5, 4, 3, 2, 1].map((n, c) => Array.from({ length: 4 }, (_, r) => <rect key={`${n}-${r}`} x={2 + c * 10.5} y={30 - r * 9.5} width="8.5" height="7.5" rx="1.5" fill={r < n - 1 ? (r === n - 2 ? '#8fb8ff' : '#2c54a8') : '#152a58'} />))}
   </svg>
 );

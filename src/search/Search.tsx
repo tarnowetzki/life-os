@@ -3,8 +3,8 @@ import { saveWeight } from '../core/body';
 import type { Day } from '../core/dates';
 import { useStore } from '../core/store';
 import { waterOn } from '../modules/others';
-import { drink, drunk, glass, goals } from '../modules/water/data';
-import { goalOn, litres } from '../modules/water/logic';
+import { drink, drunk, goals } from '../modules/water/data';
+import { goalOn, litres, SIZES } from '../modules/water/logic';
 import type { useDay } from '../screens/Today';
 import { addTask, finish, lists, tasks } from '../todo/data';
 import { groups } from '../todo/logic';
@@ -31,7 +31,7 @@ export function Search({ pages, items, now, go, close, say }: { pages: { id: str
   const task = (name: string): Hit => ({ id: 'task', name: `Add "${name}" to your to-do list`, note: 'To do', said: () => `Added to your list: ${name}`, go: () => addTask({ name, list: lists()[0].id }) });
   const all = useMemo<Hit[]>(() => [
     ...pages.map((p, i) => ({ id: `page/${p.id}`, name: p.name, words: 'open page go', note: 'Open page', weight: 3 - i / 100, go: () => go(p.id) })),
-    ...(waterOn() ? [addWater(glass())] : []),
+    ...(waterOn() ? SIZES.map(addWater) : []),
     ...items.filter((i) => !i.done).map((i) => ({ id: `${i.module}/${i.key}`, name: i.name, words: `tick done ${i.module}`, note: i.toggle ? 'Tick off' : 'Open', said: i.toggle && (() => `Done: ${i.name}`), go: i.toggle ?? (() => go(i.module)) })),
     ...groups(tasks(), now).today.filter((t) => !t.done).map((t) => ({ id: `task/${t.id}`, name: t.name, words: 'tick done task', note: 'Tick off', said: () => `Done: ${t.name}`, go: () => finish(t, now) })),
     { id: 'goal', name: 'New goal', words: 'add create', note: 'Create', go: () => go('goals/new') },

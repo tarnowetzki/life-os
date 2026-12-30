@@ -222,10 +222,10 @@ export function compare(sets: SetDone[], best: number, past: Past[], r: Range) {
 
 export type Label = 'improving' | 'steady' | 'slipping' | 'early';
 export const LABELS: Record<Label, { name: string; mark: string; colour: string }> = {
-  improving: { name: 'Improving', mark: '▲', colour: '#7fe3d1' },
-  steady: { name: 'Holding steady', mark: '■', colour: '#93b3b8' },
-  slipping: { name: 'Slipping', mark: '▼', colour: '#f2c46d' },
-  early: { name: 'Too early to tell', mark: '·', colour: '#93b3b8' },
+  improving: { name: 'Improving', mark: '▲', colour: '#8fb8ff' },
+  steady: { name: 'Holding steady', mark: '■', colour: '#9db0d6' },
+  slipping: { name: 'Slipping', mark: '▼', colour: '#ff9d7a' },
+  early: { name: 'Too early to tell', mark: '·', colour: '#9db0d6' },
 };
 
 /** The best of the last 4 weeks against the best of the 4 weeks before. */

@@ -18,11 +18,11 @@
 .mood-form textarea { resize: vertical; min-height: 62px; user-select: text; }
 .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .calendar small { text-align: center; font-weight: 600; }
-.calendar button { height: 40px; border-radius: 8px; background: #0a1b20; box-shadow: inset 0 0 0 1px #23424a; color: var(--muted); font: 600 14px var(--display); }
+.calendar button { height: 40px; border-radius: 8px; background: #060c1f; box-shadow: inset 0 0 0 1px #22356a; color: var(--muted); font: 600 14px var(--display); }
 .calendar .now { box-shadow: 0 0 0 2px #fff; }
 .mood-line, .mood-energy { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .mood-line { stroke: var(--text); opacity: 0.55; }
-.mood-energy { stroke: #74c8ff; stroke-dasharray: 1 6; }
+.mood-energy { stroke: #6fd6ff; stroke-dasharray: 1 6; }
 .together { display: flex; flex-direction: column; gap: 14px; }
 .together > div + div { border-top: 1px solid var(--track); padding-top: 14px; }
 .together p { margin: 4px 0 0; }
@@ -36,7 +36,7 @@
 .drinks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .drinks button { min-height: 58px; padding: 8px 4px; border-radius: 10px; background: var(--raised); text-align: center; overflow-wrap: anywhere; }
 .drinks b { display: block; font-size: 15px; line-height: 1.25; }
-.drinks button[aria-pressed='true'], .drinks button[aria-pressed='true'] small { background: #ffbf96; color: var(--ink); }
+.drinks button[aria-pressed='true'], .drinks button[aria-pressed='true'] small { background: #ffc06a; color: var(--ink); }
 .else { align-self: flex-start; padding: 0; margin: -10px 0; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mood-form .form-foot .grow { flex: 1; padding: 0 12px; }

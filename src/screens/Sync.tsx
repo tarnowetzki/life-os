@@ -22,10 +22,10 @@ export function StatusLight() {
 }
 
 const Laptop = () => (
-  <svg viewBox="0 0 30 22" fill="none" stroke="#7fe3d1" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M5 2H25V15H5ZM1 19H29" /></svg>
+  <svg viewBox="0 0 30 22" fill="none" stroke="#8fb8ff" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M5 2H25V15H5ZM1 19H29" /></svg>
 );
 const Phone = () => (
-  <svg viewBox="0 0 30 26" fill="none" stroke="#7fe3d1" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M9 2H21V24H9ZM13 20H17" /></svg>
+  <svg viewBox="0 0 30 26" fill="none" stroke="#8fb8ff" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M9 2H21V24H9ZM13 20H17" /></svg>
 );
 
 type Open =

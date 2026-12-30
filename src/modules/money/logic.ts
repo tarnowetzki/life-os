@@ -49,9 +49,9 @@ export const XP = { month: 20, goal: 30 };
 export const LAST_DAYS = 3;
 export const MOST = 1_000_000_000;
 export const SIDES: Record<Side, { name: string; colour: string }> = {
-  out: { name: 'Money out', colour: '#ffbf96' },
-  in: { name: 'Money in', colour: '#7fe3d1' },
-  invested: { name: 'Invested', colour: '#b3adff' },
+  out: { name: 'Money out', colour: '#ffc06a' },
+  in: { name: 'Money in', colour: '#8fb8ff' },
+  invested: { name: 'Invested', colour: '#c3a2ff' },
 };
 const first = (side: Side, ...names: string[]): Category[] => names.map((name, at) => ({ id: `${side}-${name.toLowerCase()}`, side, name, at }));
 export const FIRST: Category[] = [

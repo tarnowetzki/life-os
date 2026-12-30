@@ -12,9 +12,7 @@ export interface Goal {
   ml: number;
 }
 export const FIRST_GOAL = 2000;
-export const FIRST_GLASS = 250;
-/** Counts in glasses, without a needless ".0". */
-export const glasses = (ml: number, glass: number) => String(Math.round((ml / glass) * 10) / 10);
+export const SIZES = [250, 330, 500];
 export const XP = 5;
 
 export const goalOn = (all: Goal[], day: Day) => all.filter((g) => g.day <= day).sort((a, b) => a.day.localeCompare(b.day)).at(-1)?.ml ?? FIRST_GOAL;

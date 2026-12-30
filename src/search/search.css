@@ -4,11 +4,11 @@ dialog.search { width: min(620px, calc(100vw - 32px)); margin-top: 14vh; }
 #search-list button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 4px; text-align: left; font-weight: 600; }
 #search-list button span { overflow-wrap: anywhere; }
 #search-list small { flex: none; }
-#search-list [aria-selected='true'] { background: #1f474d; }
+#search-list [aria-selected='true'] { background: #1f3f85; }
 .search > p { padding: 10px 22px 14px; border-top: 1px solid var(--track); }
 .find { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 22px; color: var(--muted); font-size: 15px; font-weight: 600; }
 .find:hover { color: #fff; }
-kbd { padding: 2px 7px; border: 1px solid #2d5058; border-radius: 5px; font: 500 12px var(--display); }
+kbd { padding: 2px 7px; border: 1px solid #30508f; border-radius: 5px; font: 500 12px var(--display); }
 .said { position: fixed; left: 50%; bottom: 28px; z-index: 9; transform: translateX(-50%); padding: 12px 22px; border-radius: 24px; background: var(--accent); color: var(--ink); font-weight: 700; animation: said 0.3s ease-out; }
 @keyframes said { from { opacity: 0; transform: translate(-50%, 12px); } }
 @media (max-width: 1500px) { .find kbd { display: none; } .logo { margin-right: 10px; } }

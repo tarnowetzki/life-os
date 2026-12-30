@@ -13,11 +13,11 @@ import './mood.css';
 export const dayName = (day: Day, now: Day) => (day === now ? 'How was today?' : `How was ${shortDay(day)}?`);
 
 export function Face({ mood, size, on = true }: { mood: number; size: number; on?: boolean }) {
-  const colour = on ? COLOURS[mood - 1] : '#54757b', bend = [-7, -4, 0, 5, 8][mood - 1];
+  const colour = on ? COLOURS[mood - 1] : '#566c9c', bend = [-7, -4, 0, 5, 8][mood - 1];
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
       <circle cx="24" cy="24" r="21" fill={on ? colour : 'none'} stroke={colour} strokeWidth="2.5" />
-      <g stroke={on ? '#06201f' : colour} fill="none" strokeWidth="3" strokeLinecap="round">
+      <g stroke={on ? '#04102e' : colour} fill="none" strokeWidth="3" strokeLinecap="round">
         <path d="M17 18V21M31 18V21" /><path d={`M15 ${31 - bend / 2}Q24 ${31 + bend} 33 ${31 - bend / 2}`} />
       </g>
     </svg>
@@ -78,8 +78,8 @@ export function MoodForm({ day, now, first, brief, pick, done }: { day: Day; now
     <form className="mood-form" onSubmit={submit}>
       <Faces value={f.mood || undefined} onPick={(mood) => setF({ ...f, mood })} />
       {brief && !f.mood ? <small>{energy ? 'Your energy is filled in from the day. ' : ''}Tap a face to fill in the rest.</small> : <>
-      <Scale name="Energy" words={ENERGY} ends={['Empty', 'Full']} value={energy} colour="#74c8ff" onPick={(energy) => setF({ ...f, energy })} />
-      <Scale name="Stress" words={STRESS} ends={['Calm', 'Too much']} value={f.stress} colour="#b3adff" onPick={(stress) => setF({ ...f, stress })} />
+      <Scale name="Energy" words={ENERGY} ends={['Empty', 'Full']} value={energy} colour="#6fd6ff" onPick={(energy) => setF({ ...f, energy })} />
+      <Scale name="Stress" words={STRESS} ends={['Calm', 'Too much']} value={f.stress} colour="#c3a2ff" onPick={(stress) => setF({ ...f, stress })} />
       <div className="field">
         <small id="part">What played a part? You can skip this</small>
         <div className="tags" role="group" aria-labelledby="part">
@@ -134,7 +134,7 @@ export function Chart({ now, range, pick, width: W, height: H }: { now: Day; ran
         {all.map((p, i) => (
           <g key={p.key} className={p.day ? 'night-slot' : undefined} onMouseEnter={() => setOver(i)} onMouseLeave={() => setOver(null)} onClick={() => p.day && pick(p.day)}>
             <rect x={L + i * slot} y="0" width={slot} height={H} fill="transparent" />
-            {p.energy !== undefined && <circle cx={x(i)} cy={y(p.energy)} r={r - 3} fill="#74c8ff" />}
+            {p.energy !== undefined && <circle cx={x(i)} cy={y(p.energy)} r={r - 3} fill="#6fd6ff" />}
             {p.mood !== undefined && <circle cx={x(i)} cy={y(p.mood)} r={over === i ? r + 2 : r} fill={COLOURS[Math.round(p.mood) - 1]} />}
             {p.label && <text x={i === all.length - 1 ? Math.min(x(i), W - 19) : x(i)} y={H - 6} textAnchor="middle">{range === 'year' && W < 500 && i % 2 === 0 ? '' : p.label}</text>}
           </g>
@@ -158,7 +158,7 @@ export function Together() {
       {pairs.map((p) => (
         <div key={p.title}>
           <b>{p.title}</b>
-          {p.sides.map((s, i) => <div className="side-by" key={s.name}><span>{s.name}</span><i><u style={{ width: `${Math.min(100, p.time ? s.value / 6 : s.value * 20)}%`, background: i ? '#3c6168' : p.time ? '#ffbf96' : p.title.startsWith('Energy') ? '#74c8ff' : 'var(--accent)' }} /></i><em>{p.time ? long(Math.round(s.value)).replace(' min', '') : s.value.toFixed(1)}</em></div>)}
+          {p.sides.map((s, i) => <div className="side-by" key={s.name}><span>{s.name}</span><i><u style={{ width: `${Math.min(100, p.time ? s.value / 6 : s.value * 20)}%`, background: i ? '#3d5792' : p.time ? '#ffc06a' : p.title.startsWith('Energy') ? '#6fd6ff' : 'var(--accent)' }} /></i><em>{p.time ? long(Math.round(s.value)).replace(' min', '') : s.value.toFixed(1)}</em></div>)}
         </div>
       ))}
       {good.length > 0 && <div><b>Most often on good days</b><p>{good.join(', ')}</p></div>}

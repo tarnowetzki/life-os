@@ -31,7 +31,7 @@ button.line:hover b { color: var(--accent); }
 .waiting .line { padding: 6px 0; }
 .waiting .line .grow { padding: 0; text-align: left; }
 .months { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 6px; }
-.months button { min-height: 56px; padding: 6px 2px; border-radius: 8px; background: #0a1b20; box-shadow: inset 0 0 0 1px #23424a; color: var(--muted); }
+.months button { min-height: 56px; padding: 6px 2px; border-radius: 8px; background: #060c1f; box-shadow: inset 0 0 0 1px #22356a; color: var(--muted); }
 .months .now { box-shadow: 0 0 0 2px #fff; }
 .months b { display: block; font: 600 14px var(--display); }
 .months span { font-size: 13px; }
@@ -50,11 +50,11 @@ button.line:hover b { color: var(--accent); }
 .amount-form .seg .pill { flex: 1; }
 .amount-big { text-align: center; }
 .amount-big label { display: flex; flex-direction: row; justify-content: center; align-items: baseline; gap: 2px; font: 500 52px/1.25 var(--display); }
-.amount-big input { flex: 0 1 auto; width: auto; min-width: 1ch; max-width: 80%; field-sizing: content; padding: 0; min-height: 0; border: 0; border-bottom: 2px solid #2d5058; border-radius: 0; outline: 0; background: none; font: inherit; }
+.amount-big input { flex: 0 1 auto; width: auto; min-width: 1ch; max-width: 80%; field-sizing: content; padding: 0; min-height: 0; border: 0; border-bottom: 2px solid #30508f; border-radius: 0; outline: 0; background: none; font: inherit; }
 .amount-big input:focus { border-color: var(--accent); }
 .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .keys button { height: 50px; border-radius: 10px; background: var(--raised); font: 500 22px var(--display); touch-action: manipulation; }
-.keys button:active { background: #2a4a52; }
+.keys button:active { background: #2a427f; }
 .note-day { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 8px; }
 .note-day input { width: 100%; min-width: 0; }
 .every { display: flex; align-items: center; gap: 14px; }

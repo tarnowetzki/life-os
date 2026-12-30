@@ -6,12 +6,12 @@ import { BODY, cap, LABELS, MUSCLES, type Kind, type Label, type Muscle } from '
 export { num, Segments, Stepper } from '../../ui/parts';
 
 export const KINDS: Record<Kind, { name: string; colour: string }> = {
-  weights: { name: 'Weights', colour: '#1fa593' },
+  weights: { name: 'Weights', colour: '#3f7dff' },
   cardio: { name: 'Cardio', colour: '#e0703c' },
-  sport: { name: 'Sport', colour: '#8186f0' },
+  sport: { name: 'Sport', colour: '#c08bf0' },
 };
 /** From nothing to a lot. */
-export const SHADES = ['#234249', '#2f6f6b', '#4bad9d', '#c9fff2'];
+export const SHADES = ['#1b2b57', '#294b94', '#4f86f0', '#d5e3ff'];
 
 export const Trend = ({ label }: { label: Label }) => (
   <span className="trend"><i aria-hidden="true" style={{ color: LABELS[label].colour }}>{LABELS[label].mark}</i>{LABELS[label].name}</span>
@@ -22,15 +22,15 @@ export function Body({ label, colour, height = 290, over, onOver }: { label: str
   const side = (name: 'front' | 'back') => {
     const half = (
       <>
-        <path d={BODY.outline} fill="#17353c" />
+        <path d={BODY.outline} fill="#152a58" />
         {(Object.entries(BODY[name]) as [Muscle, string][]).map(([m, d]) => (
-          <path key={m} className="muscle" d={d} fill={colour(m)} stroke={over === m ? '#fff' : '#0a1b20'} strokeWidth="1.3" onMouseEnter={() => onOver(m)} onMouseLeave={() => onOver(null)} />
+          <path key={m} className="muscle" d={d} fill={colour(m)} stroke={over === m ? '#fff' : '#060c1f'} strokeWidth="1.3" onMouseEnter={() => onOver(m)} onMouseLeave={() => onOver(null)} />
         ))}
       </>
     );
     return (
       <svg viewBox="22 4 156 400" role="img" aria-label={`${cap(name)} of the body. ${label}`} style={{ height }}>
-        <ellipse cx="100" cy="31" rx="17" ry="22" fill="#17353c" />
+        <ellipse cx="100" cy="31" rx="17" ry="22" fill="#152a58" />
         {half}
         <g transform="translate(200 0) scale(-1 1)">{half}</g>
       </svg>

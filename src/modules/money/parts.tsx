@@ -138,7 +138,7 @@ export function GoalPart({ now }: { now: Day }) {
   );
 }
 
-const DARK = '#24424a', HALF = '#6d69b0';
+const DARK = '#22356a', HALF = '#7a64a8';
 export function Months({ y, now, pick }: { y: number; now: Day; pick: (m: Month) => void }) {
   const list = year(entries(), goals(), y, now), hit = list.filter((m) => m.reached).length, aimed = list.filter((m) => m.goal && m.any).length;
   return (

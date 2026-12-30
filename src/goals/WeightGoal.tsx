@@ -40,7 +40,7 @@ export function WeightGoal({ now, onGrow }: { now: Day; onGrow?: (kg: number) =>
           <>
             <p>{why[e.state]} Pick a pace:</p>
             <Segments label="Kilos a week" options={PACES.map((n) => ({ id: n, name: `${n} kg` }))} value={pace} onPick={setChosen} />
-            <p>{at ? <>Around <b>{date(at)}</b>, at {pace} kg a week.</> : 'That takes more than 2 years.'}</p>
+            <p>{at ? <>Around <b>{date(at)}</b>. That uses the {pace} kg a week you picked, not your own weighings.</> : 'That takes more than 2 years.'}</p>
           </>
         )}
       {!same && e.state !== 'reached' && tooFast(p, is) && <p className="small warm">That is quick. More than 1% of your weight a week is hard to keep up.</p>}

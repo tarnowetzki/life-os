@@ -17,9 +17,9 @@ import { Body3D, Credit } from './Body3D';
 import { Ask, KINDS, num, Segments, Stepper } from './parts';
 
 const STATES: { id: Recovery['state']; name: string; colour: string }[] = [
-  { id: 'trained', name: 'Just trained', colour: '#ffbf96' },
-  { id: 'recovering', name: 'Recovering', colour: '#8a6a58' },
-  { id: 'fresh', name: 'Fresh', colour: '#234249' },
+  { id: 'trained', name: 'Just trained', colour: '#ffc06a' },
+  { id: 'recovering', name: 'Recovering', colour: '#8a6a3f' },
+  { id: 'fresh', name: 'Fresh', colour: '#1b2b57' },
 ];
 const ORDER: Kind[] = ['weights', 'cardio', 'sport'];
 
@@ -90,7 +90,7 @@ function RecoveryPanel({ recover, now, grow }: { recover: Record<Muscle, Recover
       <span className="muted">{cold.length ? `Not trained in the last 7 days: ${cold.join(', ')}.` : 'Every muscle was trained in the last 7 days.'}</span>
       <div className="between"><b>Sets this week</b><small>Helping muscles count half</small></div>
       <div className="volumes">
-        {MUSCLES.map((m) => <button key={m} aria-pressed={facing === m} onClick={() => setFacing(facing === m ? null : m)}><span>{cap(m)}</span><Bar percent={Math.min(100, (week[m] / 16) * 100)} colour={week[m] >= 10 ? '#ffbf96' : undefined} /><em>{f1(week[m])}</em></button>)}
+        {MUSCLES.map((m) => <button key={m} aria-pressed={facing === m} onClick={() => setFacing(facing === m ? null : m)}><span>{cap(m)}</span><Bar percent={Math.min(100, (week[m] / 16) * 100)} colour={week[m] >= 10 ? '#ffc06a' : undefined} /><em>{f1(week[m])}</em></button>)}
       </div>
       <Credit />
     </Panel>
@@ -170,7 +170,7 @@ function Consistency({ now, day, onDay, change }: { now: Day; day: Day | null; o
   };
   const colour = (kinds: Kind[]) => {
     const part = 100 / kinds.length;
-    return kinds.length === 1 ? KINDS[kinds[0]].colour : `linear-gradient(135deg, ${kinds.map((k, i) => `${KINDS[k].colour} ${i * part + (i ? 2 : 0)}% ${(i + 1) * part - 2}%, #0a1b20 0 ${(i + 1) * part + 2}%`).join(', ')})`;
+    return kinds.length === 1 ? KINDS[kinds[0]].colour : `linear-gradient(135deg, ${kinds.map((k, i) => `${KINDS[k].colour} ${i * part + (i ? 2 : 0)}% ${(i + 1) * part - 2}%, #060c1f 0 ${(i + 1) * part + 2}%`).join(', ')})`;
   };
   return (
     <Panel className="wide" title="Consistency, last 12 weeks">

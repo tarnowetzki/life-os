@@ -255,7 +255,7 @@ function Live({ e, before, now, heavier, done, unit }: { e: Exercise; before: nu
         <svg viewBox="0 0 220 84" role="img" aria-label="Recent sessions, with today at the end">
           <path d={old.map((n, i) => `${i ? 'L' : 'M'}${x(i)} ${y(n)}`).join('')} className="live-line" />
           {last !== undefined && <path d={`M${x(old.length - 1)} ${y(last)}L${x(all.length - 1)} ${y(now)}`} className="live-dash" />}
-          <circle cx={x(all.length - 1)} cy={y(now)} r="6" fill={done ? '#7fe3d1' : '#0a1b20'} stroke="#7fe3d1" strokeWidth="2" />
+          <circle cx={x(all.length - 1)} cy={y(now)} r="6" fill={done ? '#8fb8ff' : '#060c1f'} stroke="#8fb8ff" strokeWidth="2" />
         </svg>
       </div>
     </Panel>

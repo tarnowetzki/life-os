@@ -49,8 +49,8 @@ function Card({ g, now, edit }: { g: Goal; now: Day; edit: () => void }) {
         <small>{area && <i style={{ background: GROUP_COLOUR[area.group] }} />}{facts.join(', ')}</small>
         {g.link && is !== null && <small>Now {valueText(g.link, is)} of {valueText(g.link, g.link.target)}</small>}
         {g.milestones.map((m) => g.link
-          ? <div className="item still" key={m.id}><Tick on={!!m.done} colour="#ffbf96" /><span className="grow"><b>{m.name}</b>{m.done && <small>{by(m.done)}</small>}</span></div>
-          : <button className="item" key={m.id} aria-pressed={!!m.done} disabled={!!g.done} onClick={() => void toggleMilestone(g, m.id)}><Tick on={!!m.done} colour="#ffbf96" /><span className="grow"><b>{m.name}</b>{m.done && <small>{by(m.done)}</small>}</span></button>)}
+          ? <div className="item still" key={m.id}><Tick on={!!m.done} colour="#ffc06a" /><span className="grow"><b>{m.name}</b>{m.done && <small>{by(m.done)}</small>}</span></div>
+          : <button className="item" key={m.id} aria-pressed={!!m.done} disabled={!!g.done} onClick={() => void toggleMilestone(g, m.id)}><Tick on={!!m.done} colour="#ffc06a" /><span className="grow"><b>{m.name}</b>{m.done && <small>{by(m.done)}</small>}</span></button>)}
         {!g.link && (g.done ? <button className="link start" onClick={() => void toggleGoal(g)}>Not reached after all</button>
           : (all || !g.milestones.length) && <button className="primary" onClick={() => void toggleGoal(g)}>I reached this goal</button>)}
       </div>

@@ -14,7 +14,7 @@
 .diet-side > .panel:last-child { flex: 1; }
 .diet-side .divided { margin-top: auto; }
 .food-bar { display: flex; flex-wrap: wrap; gap: 10px; }
-.search-button { flex: 1 1 200px; min-height: 48px; padding: 0 20px; border: 1.5px solid #2d5058; border-radius: 24px; background: #0a1b20; color: var(--muted); text-align: left; }
+.search-button { flex: 1 1 200px; min-height: 48px; padding: 0 20px; border: 1.5px solid #30508f; border-radius: 24px; background: #060c1f; color: var(--muted); text-align: left; }
 .search-button:hover { border-color: var(--accent); }
 .meals { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
 .meal { padding: 14px 18px; gap: 2px; min-height: 200px; }
@@ -28,13 +28,13 @@
 .food .kcal { font: 500 16px var(--display); color: var(--muted); }
 button.food:hover b, .food > button.grow:hover b { color: var(--accent); }
 .foods .round { background: var(--accent); color: var(--ink); }
-.foods .round:not(:disabled):hover { background: #a7f0e2; }
+.foods .round:not(:disabled):hover { background: #ffd9a3; }
 .foods .round.done { background: var(--raised); color: var(--accent); }
 .foods h3 { margin: 0; font: 600 16px var(--display); }
 .foods > .make, .pick > .make { padding: 0; align-self: flex-start; }
 
 .pick, .add-form { display: flex; flex-direction: column; gap: 14px; }
-.food-search input { width: 100%; min-height: 52px; padding: 0 20px; border: 1.5px solid #2d5058; border-radius: 26px; background: #0a1b20; }
+.food-search input { width: 100%; min-height: 52px; padding: 0 20px; border: 1.5px solid #30508f; border-radius: 26px; background: #060c1f; }
 .two { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 .two button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 8px; border-radius: 26px; }
 .online { padding: 14px 0 6px; }
@@ -51,7 +51,7 @@ button.food:hover b, .food > button.grow:hover b { color: var(--accent); }
 .grid-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
 .goal-line-text { display: flex; align-items: center; gap: 10px; }
 .goal-line-text .link { flex: none; }
-.target-band { fill: #ffbf96; opacity: 0.12; }
+.target-band { fill: #ffc06a; opacity: 0.12; }
 .day-slot { cursor: pointer; }
 .adder .foods { max-height: 46vh; overflow-y: auto; padding-right: 6px; }
 .adder { display: flex; flex-direction: column; gap: 10px; }
@@ -61,7 +61,7 @@ button.food:hover b, .food > button.grow:hover b { color: var(--accent); }
 .add-form > label:not(.photo) { font-size: 14px; font-weight: 400; color: var(--muted); }
 .add-form > label input { font-size: 17px; color: var(--text); }
 .day-pick { padding: 0; }
-.check { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 8px; background: #0f242a; }
+.check { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 8px; background: #0b1430; }
 .check.wrong { background: #4a3324; gap: 10px; }
 .check .row { flex-wrap: wrap; }
 .check .link { padding: 0; }

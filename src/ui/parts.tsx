@@ -55,7 +55,7 @@ export function RankBadge({ metal, size }: { metal: (typeof RANKS)[number]; size
       <path d="M103 33V87L86 75V45Z" fill={dark} />
       <path d="M17 87L60 111V90L34 75Z" fill={dark} />
       <path d="M103 87L60 111V90L86 75Z" fill={mid} />
-      <path d="M60 33L83 46.5V73.5L60 87L37 73.5V46.5Z" fill="#0a1b20" stroke={light} />
+      <path d="M60 33L83 46.5V73.5L60 87L37 73.5V46.5Z" fill="#060c1f" stroke={light} />
       <path d="M60 42L66 54L78 60L66 66L60 78L54 66L42 60L54 54Z" fill={light} />
     </svg>
   );

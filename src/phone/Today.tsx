@@ -41,7 +41,7 @@ export function Today({ light, go, fillNight, ask, log }: { light: ReactNode; go
         {going.slice(0, 3).map((g) => (
           <button key={g.id} className="goal-line-item" onClick={() => go('goals')}>
             <span className="between"><b>{g.name}</b><small>{Math.round(share(g) * 100)}%</small></span>
-            <Bar percent={share(g) * 100} colour="#ffbf96" />
+            <Bar percent={share(g) * 100} colour="#ffc06a" />
             <small>{[next(g) && `Next: ${next(g)!.name}`, timeLeft(g, now)].filter(Boolean).join(', ') || 'All steps done'}</small>
           </button>
         ))}
@@ -72,7 +72,7 @@ function Ring({ nodes, items, rank, go }: Pick<Day, 'nodes' | 'items' | 'rank'> 
   const spot = (i: number) => ({ x: i % 2 ? 312 : 46, y: rows < 2 ? C.y : (rows < 3 ? 50 : 32) + Math.floor(i / 2) * (rows < 3 ? 148 : 89) });
   return (
     <svg className="mini" viewBox={`0 0 358 ${262 + extra}`} role="group" aria-label={`${items.length ? `${done} of ${items.length} done today` : 'Nothing to do today'}. ${ready.map((n) => `${n.name}, level ${n.level}`).join('. ')}`}>
-      <ellipse cx={C.x} cy={C.y} rx="140" ry={98 + extra / 2} fill="none" stroke="#1c3b42" />
+      <ellipse cx={C.x} cy={C.y} rx="140" ry={98 + extra / 2} fill="none" stroke="#1d3270" />
       {ready.map((n, i) => {
         const { x, y } = spot(i);
         const colour = GROUP_COLOUR[n.group];
@@ -80,19 +80,19 @@ function Ring({ nodes, items, rank, go }: Pick<Day, 'nodes' | 'items' | 'rank'> 
           <g key={n.id} {...(['sleep', 'gym', 'diet', 'mood', 'money', 'reading'].includes(n.id) && { role: 'button', tabIndex: 0, 'aria-label': `Open ${n.name}`, onClick: () => go(n.id as Page), onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && go(n.id as Page) })}>
             <rect x={x - 46} y={y - 28} width="92" height="76" fill="transparent" />
             <path d={`M${C.x} ${C.y}L${x} ${y}`} stroke={colour} strokeWidth="1.5" opacity=".5" />
-            <circle cx={x} cy={y} r="26" fill="#061216" />
-            <circle cx={x} cy={y} r="22" fill="none" stroke="#1f3c43" strokeWidth="5" />
+            <circle cx={x} cy={y} r="26" fill="#02040d" />
+            <circle cx={x} cy={y} r="22" fill="none" stroke="#1f3162" strokeWidth="5" />
             <circle className="fill" cx={x} cy={y} r="22" fill="none" stroke={colour} strokeWidth="5" pathLength={100} strokeDasharray={`${n.ring ?? n.percent} 100`} transform={`rotate(-90 ${x} ${y})`} />
             <text x={x} y={y + 6} className="level">{n.level}</text>
             <text x={x} y={y + 43} className="label">{n.name}</text>
           </g>
         );
       })}
-      <circle cx={C.x} cy={C.y} r="80" fill="#061216" />
-      <circle cx={C.x} cy={C.y} r="77" fill="none" stroke="#1f3c43" strokeWidth="3" />
+      <circle cx={C.x} cy={C.y} r="80" fill="#02040d" />
+      <circle cx={C.x} cy={C.y} r="77" fill="none" stroke="#1f3162" strokeWidth="3" />
       <circle className="fill" cx={C.x} cy={C.y} r="77" fill="none" stroke={rank.metal.light} strokeWidth="3" pathLength={100} strokeDasharray={`${rank.percent} 100`} transform={`rotate(-90 ${C.x} ${C.y})`} />
       {(items.length ? items : [null]).map((i, k) => (
-        <path key={i ? `${i.module}/${i.key}` : 'none'} className="part" d={part(k, items.length || 1, C)} fill="none" strokeLinecap="round" stroke={i?.done ? '#7fe3d1' : '#1f3c43'} strokeWidth={i?.done ? 9 : 6} />
+        <path key={i ? `${i.module}/${i.key}` : 'none'} className="part" d={part(k, items.length || 1, C)} fill="none" strokeLinecap="round" stroke={i?.done ? '#ffc06a' : '#1f3162'} strokeWidth={i?.done ? 9 : 6} />
       ))}
       <text x={C.x} y={C.y + 9} className="count">{done}</text>
       <text x={C.x} y={C.y + 30} className="label">{items.length ? `of ${items.length} done` : 'done today'}</text>

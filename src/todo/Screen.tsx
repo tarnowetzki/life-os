@@ -46,7 +46,7 @@ export function Screen() {
       <div className="stack">
         <Panel title="Lists">
           <div>
-            <ListButton name="All" colour="#eaf6f4" count={count(all)} on={!list} pick={() => setPicked(null)} />
+            <ListButton name="All" colour="#f1f6ff" count={count(all)} on={!list} pick={() => setPicked(null)} />
             {lists.map((l) => <ListButton key={l.id} name={l.name} colour={l.colour} count={count(inList(l.id))} on={list?.id === l.id} pick={() => setPicked(l.id)} />)}
           </div>
           <div className="panel-foot">

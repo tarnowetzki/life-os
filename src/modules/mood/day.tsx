@@ -10,7 +10,7 @@ import { drinks, levels, removeEntry, saveDrink, saveLevel } from './data';
 import { ENERGY } from './logic';
 import { Scale } from './parts';
 
-const ORANGE = '#ffbf96', BLUE = '#74c8ff';
+const ORANGE = '#ffc06a', BLUE = '#6fd6ff';
 const clockNow = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const startTime = (day: Day, now: Day) => (day === now ? clockNow() : '12:00');
 const possible = (time: string, day: Day, now: Day) => isTime(time) && (day < now || time <= clockNow());
@@ -163,7 +163,7 @@ export function DayChart({ day, width: W, height: H }: { day: Day; width: number
         {any && [most / 2, most].map((m) => <text key={m} x={W} y={c(m) + 4} textAnchor="end" style={{ fill: ORANGE }}>{m}</text>)}
         {any && <><path d={`${line}L${x(to)} ${B}L${x(from)} ${B}Z`} fill={ORANGE} opacity="0.2" /><path d={line} fill="none" stroke={ORANGE} strokeWidth="2" /></>}
         {mine.map((d) => <line key={d.id} x1={x(mins(d.time))} x2={x(mins(d.time))} y1={B - 9} y2={B} stroke={ORANGE} strokeWidth="4" strokeLinecap="round" />)}
-        {bed !== null && <><line x1={x(bed)} x2={x(bed)} y1={T} y2={B} stroke="#b3adff" strokeDasharray="4 5" /><text x={x(bed) - 6} y={T + 8} textAnchor="end" style={{ fill: '#b3adff' }}>Bedtime</text></>}
+        {bed !== null && <><line x1={x(bed)} x2={x(bed)} y1={T} y2={B} stroke="#c3a2ff" strokeDasharray="4 5" /><text x={x(bed) - 6} y={T + 8} textAnchor="end" style={{ fill: '#c3a2ff' }}>Bedtime</text></>}
         <path d={energy.map((l, i) => `${i ? 'L' : 'M'}${x(mins(l.time))} ${y(l.energy)}`).join('')} fill="none" stroke={BLUE} strokeWidth="2.2" strokeLinejoin="round" />
         {energy.map((l) => <circle key={l.id} cx={x(mins(l.time))} cy={y(l.energy)} r="6" fill={BLUE} />)}
         {lines.filter((_, i) => W > 500 || to - from <= 1080 || i % 2 === 0).map((m) => <text key={m} x={Math.min(x(m), W - 20)} y={H - 6} textAnchor="middle">{hour(m)}</text>)}
