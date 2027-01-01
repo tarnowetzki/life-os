@@ -1,6 +1,6 @@
 [package]
 name = "life-os"
-version = "0.13.1"
+version = "0.13.2"
 description = "Track your life and progress across the areas you choose"
 edition = "2021"
 
